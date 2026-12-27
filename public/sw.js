@@ -1,4 +1,4 @@
-const SW_VERSION = "1.0.50";
+const SW_VERSION = "1.0.51";
 const CACHE_NAME = `ledger-v${SW_VERSION}`;
 const STATIC_ASSETS = [
   "/",
