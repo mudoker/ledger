@@ -1,7 +1,7 @@
 {
   "name": "ledger",
   "private": true,
-  "version": "1.0.45",
+  "version": "1.0.46",
   "type": "module",
   "scripts": {
     "dev": "next dev",
@@ -36,11 +36,12 @@
     "fuse.js": "^7.5.0",
     "html2canvas": "^1.4.1",
     "lucide-react": "^0.574.0",
-    "next": "^16.4.2",
+    "next": "16.5.3",
     "pg": "^8.23.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "recharts": "^3.7.0",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^3.4.1",
     "tesseract.js": "^7.0.0",
     "web-push": "^3.6.7",
