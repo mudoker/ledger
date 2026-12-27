@@ -31,3 +31,7 @@ bills.sqlite
 .env.*
 !.env.example
 *.tsbuildinfo
+
+# Local agent hook consent and backup files
+.impeccable/config.local.json
+.gemini/
