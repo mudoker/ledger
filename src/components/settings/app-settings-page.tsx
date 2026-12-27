@@ -5,6 +5,7 @@ import { useAppSettingsStore, type StorageMode, type AppLanguage } from '@/store
 import { useTheme, type Theme } from '@/components/layout/theme-provider';
 import { useTranslation } from '@/lib/i18n';
 import { CurrencyDropdown } from '@/components/shared/currency-dropdown';
+import { CountryFlag } from '@/components/shared/country-flag';
 import {
   APP_METADATA,
   PRIVACY_POLICY,
@@ -286,25 +287,27 @@ export function AppSettingsPage({ onBack }: AppSettingsPageProps) {
                   type="button"
                   onClick={() => setLanguage('en')}
                   className={cn(
-                    'py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center',
+                    'py-2 px-3 rounded-xl text-xs font-bold border transition-all inline-flex items-center justify-center gap-2',
                     language === 'en'
                       ? 'bg-foreground text-background border-foreground shadow-sm'
                       : 'bg-muted/30 border-border/60 hover:bg-muted text-foreground'
                   )}
                 >
-                  🇬🇧 English
+                  <CountryFlag countryCode="GB" className="w-4 h-3 rounded-[2px] shrink-0" />
+                  <span>English</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setLanguage('vi')}
                   className={cn(
-                    'py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center',
+                    'py-2 px-3 rounded-xl text-xs font-bold border transition-all inline-flex items-center justify-center gap-2',
                     language === 'vi'
                       ? 'bg-foreground text-background border-foreground shadow-sm'
                       : 'bg-muted/30 border-border/60 hover:bg-muted text-foreground'
                   )}
                 >
-                  🇻🇳 Tiếng Việt
+                  <CountryFlag countryCode="VN" className="w-4 h-3 rounded-[2px] shrink-0" />
+                  <span>Tiếng Việt</span>
                 </button>
               </div>
             </div>

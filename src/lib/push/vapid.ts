@@ -36,7 +36,7 @@ export function getVapidKeys(): VapidKeys {
   }
 
   // Auto-generate VAPID keys if none configured
-  console.log('⚡ No VAPID keys found in environment. Generating dynamic VAPID keypair...');
+  console.log('No VAPID keys found in environment. Generating dynamic VAPID keypair...');
   const generated = webpush.generateVAPIDKeys();
   cachedVapidKeys = {
     publicKey: generated.publicKey,

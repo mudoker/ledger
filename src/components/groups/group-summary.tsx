@@ -42,20 +42,20 @@ export function GroupSummary({ group, onSelectBill: _onSelectBill }: GroupSummar
 
   const handleCopySummary = async () => {
     try {
-      let text = `🧾 ${group.name} — Expenses & Settlement\n`;
-      text += `💰 Total Expenses: ${formatCurrency(settlement.totalExpenses, groupCurrency)} across ${settlement.totalBills} bill${settlement.totalBills === 1 ? '' : 's'}\n\n`;
+      let text = `${group.name} — Expenses & Settlement\n`;
+      text += `Total Expenses: ${formatCurrency(settlement.totalExpenses, groupCurrency)} across ${settlement.totalBills} bill${settlement.totalBills === 1 ? '' : 's'}\n\n`;
 
       if (settlement.transfers.length > 0) {
-        text += `💸 Simplified Settlements:\n`;
+        text += `Simplified Settlements:\n`;
         settlement.transfers.forEach(t => {
-          text += `• ${t.fromName} ➔ ${t.toName}: ${formatCurrency(t.amount, groupCurrency)}\n`;
+          text += `- ${t.fromName} -> ${t.toName}: ${formatCurrency(t.amount, groupCurrency)}\n`;
         });
         text += `\n`;
       } else {
-        text += `✅ All settled up! No payments needed.\n\n`;
+        text += `All settled up. No payments needed.\n\n`;
       }
 
-      text += `👥 Net Balances by Person:\n`;
+      text += `Net Balances by Person:\n`;
       settlement.participants.forEach(p => {
         const sign = p.netBalance > 0 ? '+' : '';
         const status = p.status === 'receive' ? 'To receive' : p.status === 'pay' ? 'To pay' : 'Settled';
@@ -79,7 +79,7 @@ export function GroupSummary({ group, onSelectBill: _onSelectBill }: GroupSummar
         <div className="space-y-1 max-w-xs">
           <h3 className="text-sm font-bold text-foreground">No Bills in Group Yet</h3>
           <p className="text-xs text-muted-foreground">
-            Add bills to this group to see automatic debt simplification and group-wide settlements.
+            Add bills to calculate group settlements.
           </p>
         </div>
       </div>
@@ -104,7 +104,7 @@ export function GroupSummary({ group, onSelectBill: _onSelectBill }: GroupSummar
               </span>
             </div>
             <p className="text-[11px] text-muted-foreground font-medium">
-              Net debt minimization across all {settlement.totalBills} bills in this group
+              Simplified transfers across {settlement.totalBills} bills
             </p>
           </div>
 
@@ -134,7 +134,7 @@ export function GroupSummary({ group, onSelectBill: _onSelectBill }: GroupSummar
           <div className="flex items-center justify-center gap-2 p-6 rounded-2xl bg-muted/20 border border-border/40 text-center">
             <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
             <span className="text-xs font-bold text-foreground">
-              Everyone is settled up! No cross-payments needed.
+              All settled — no transfers needed.
             </span>
           </div>
         ) : (

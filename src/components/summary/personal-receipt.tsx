@@ -195,62 +195,62 @@ export function PersonalReceipt() {
 
     // Format copyable text receipt for messenger / WhatsApp / Zalo
     const handleCopyReceipt = () => {
-        let text = `🧾 RECEIPT BREAKDOWN: ${selectedPerson.name}\n`;
+        let text = `RECEIPT BREAKDOWN: ${selectedPerson.name}\n`;
         if (billName) text += `Event: ${billName}\n`;
         if (location) text += `Location: ${location}\n`;
         text += `--------------------------------\n`;
-        text += `🍽️ Consumed Items:\n`;
+        text += `Consumed Items:\n`;
         if (claimedItems.length === 0) {
-            text += `  • No individual items claimed\n`;
+            text += `  - No individual items claimed\n`;
         } else {
             claimedItems.forEach(item => {
-                text += `  • ${item.name} (${item.shareDesc}): ${formatCurrency(item.userShare)}\n`;
+                text += `  - ${item.name} (${item.shareDesc}): ${formatCurrency(item.userShare)}\n`;
             });
         }
         if (communalShare > 0) {
-            text += `  • Communal / Shared items: ${formatCurrency(communalShare)}\n`;
+            text += `  - Communal / Shared items: ${formatCurrency(communalShare)}\n`;
         }
         text += `Items Subtotal: ${formatCurrency(baseCost)}\n`;
 
         if (allocatedCharges.length > 0) {
-            text += `\n📋 Proportional Extras & Charges (${(personRatio * 100).toFixed(1)}% share):\n`;
+            text += `\nProportional Extras & Charges (${(personRatio * 100).toFixed(1)}% share):\n`;
             allocatedCharges.forEach(c => {
                 const sign = c.userPortion >= 0 ? '+' : '';
-                text += `  • ${c.name}: ${sign}${formatCurrency(c.userPortion)}\n`;
+                text += `  - ${c.name}: ${sign}${formatCurrency(c.userPortion)}\n`;
             });
             text += `Baseline Required Cost: ${formatCurrency(totalCost)}\n`;
         }
 
         if (isSponsor) {
-            text += `\n❤️ Sponsor Contribution:\n`;
-            text += `  • Baseline Share: ${formatCurrency(totalCost)}\n`;
-            text += `  • Pledged Surplus: +${formatCurrency(surplusAmount)}\n`;
-            text += `  • Total Pledged: ${formatCurrency(selectedPerson.sponsorAmount)}\n`;
+            text += `\nSponsor Contribution:\n`;
+            text += `  - Baseline Share: ${formatCurrency(totalCost)}\n`;
+            text += `  - Pledged Surplus: +${formatCurrency(surplusAmount)}\n`;
+            text += `  - Total Pledged: ${formatCurrency(selectedPerson.sponsorAmount)}\n`;
         } else if (reliefAmount > 0) {
-            text += `\n🎁 Sponsor Relief: -${formatCurrency(reliefAmount)} (Equal table subsidy)\n`;
+            text += `\nSponsor Relief: -${formatCurrency(reliefAmount)} (Equal table subsidy)\n`;
         }
 
         if (upfrontPaid > 0) {
-            text += `\n💵 Paid Upfront (Advance Payment): -${formatCurrency(upfrontPaid)}\n`;
+            text += `\nPaid Upfront (Advance Payment): -${formatCurrency(upfrontPaid)}\n`;
         }
 
         text += `--------------------------------\n`;
-        text += `💰 TOTAL TO PAY: ${formatCurrency(remainingToPay)}\n`;
+        text += `TOTAL TO PAY: ${formatCurrency(remainingToPay)}\n`;
 
         if (isHost) {
-            text += `👑 Role: Host (Settle venue total: ${formatCurrency(totalBill)})\n`;
+            text += `Role: Host (Settle venue total: ${formatCurrency(totalBill)})\n`;
             if (incomingFromGuests.length > 0) {
-                text += `📥 Collect from Guests (${incomingFromGuests.length} members):\n`;
+                text += `Collect from Guests (${incomingFromGuests.length} members):\n`;
                 incomingFromGuests.forEach(f => {
                     const guest = people.find(p => p.id === f.from);
-                    text += `  • Collect ${formatCurrency(f.amount)} from ${guest?.name || 'Guest'}\n`;
+                    text += `  - Collect ${formatCurrency(f.amount)} from ${guest?.name || 'Guest'}\n`;
                 });
             }
         } else if (transferFlow) {
             if (transferFlow.from === selectedPerson.id) {
-                text += `👉 Send ${formatCurrency(transferFlow.amount)} to ${hostPerson?.name || 'Host'}\n`;
+                text += `Send ${formatCurrency(transferFlow.amount)} to ${hostPerson?.name || 'Host'}\n`;
             } else {
-                text += `👈 Host will reimburse ${formatCurrency(transferFlow.amount)}\n`;
+                text += `Host will reimburse ${formatCurrency(transferFlow.amount)}\n`;
             }
         }
 
@@ -314,8 +314,13 @@ export function PersonalReceipt() {
                                                             {isPSponsor && <Heart className="w-2.5 h-2.5 text-rose-500 fill-rose-500/40 shrink-0" />}
                                                             {isPRelief && !isPSponsor && <Sparkles className="w-2.5 h-2.5 text-primary shrink-0" />}
                                                         </div>
-                                                        <span className="font-mono text-[11px] font-bold text-muted-foreground tabular-nums shrink-0 ml-1">
-                                                            {pFinal < 0.01 ? "✓ 0 ₫" : formatCurrency(pFinal)}
+                                                        <span className="font-mono text-[11px] font-bold text-muted-foreground tabular-nums shrink-0 ml-1 inline-flex items-center gap-0.5">
+                                                            {pFinal < 0.01 ? (
+                                                                <>
+                                                                    <Check className="w-3 h-3 text-primary shrink-0" />
+                                                                    <span>0</span>
+                                                                </>
+                                                            ) : formatCurrency(pFinal)}
                                                         </span>
                                                     </div>
                                                 </SelectItem>
@@ -366,8 +371,13 @@ export function PersonalReceipt() {
                             <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-muted-foreground block">
                                 Final Payable
                             </span>
-                            <span className="text-sm xs:text-base sm:text-lg font-black text-primary tabular-nums block">
-                                {remainingToPay < 0.01 ? "✓ 0 ₫ (Paid)" : formatCurrency(remainingToPay)}
+                            <span className="text-sm xs:text-base sm:text-lg font-black text-primary tabular-nums inline-flex items-center justify-end gap-1">
+                                {remainingToPay < 0.01 ? (
+                                    <>
+                                        <Check className="w-3.5 h-3.5 shrink-0" />
+                                        <span>Paid</span>
+                                    </>
+                                ) : formatCurrency(remainingToPay)}
                             </span>
                         </div>
                     </div>
@@ -574,8 +584,13 @@ export function PersonalReceipt() {
                         <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-foreground">
                             Total Payable
                         </span>
-                        <span className="text-base sm:text-lg font-black text-primary tabular-nums shrink-0 ml-2 whitespace-nowrap">
-                            {remainingToPay < 0.01 ? "✓ 0 ₫ (Paid)" : formatCurrency(remainingToPay)}
+                        <span className="text-base sm:text-lg font-black text-primary tabular-nums shrink-0 ml-2 whitespace-nowrap inline-flex items-center gap-1">
+                            {remainingToPay < 0.01 ? (
+                                <>
+                                    <Check className="w-4 h-4 shrink-0" />
+                                    <span>Paid</span>
+                                </>
+                            ) : formatCurrency(remainingToPay)}
                         </span>
                     </div>
                 </div>

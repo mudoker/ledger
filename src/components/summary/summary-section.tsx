@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { TableIcon, PieChartIcon, CheckCircle2, AlertTriangle, Receipt, TrendingUp, LayoutGrid, ArrowRight, QrCode, Crown } from "lucide-react";
+import { TableIcon, PieChartIcon, CheckCircle2, AlertTriangle, Receipt, TrendingUp, LayoutGrid, ArrowRight, QrCode, Crown, Check } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -132,9 +132,9 @@ export function SummarySection() {
                                         <Table className="w-full table-fixed">
                                             <TableHeader>
                                                 <TableRow className="bg-muted/40 border-b border-border/80">
-                                                    <TableHead className="w-[34%] px-2 sm:px-4 py-2 sm:py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-foreground/75 dark:text-muted-foreground truncate">Member</TableHead>
-                                                    <TableHead className="w-[24%] text-right px-1.5 sm:px-4 py-2 sm:py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-foreground/75 dark:text-muted-foreground truncate">Base</TableHead>
-                                                    <TableHead className="w-[18%] text-right px-1.5 sm:px-4 py-2 sm:py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-foreground/75 dark:text-muted-foreground truncate">Relief</TableHead>
+                                                    <TableHead className="w-[26%] px-2 sm:px-4 py-2 sm:py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-foreground/75 dark:text-muted-foreground truncate">Member</TableHead>
+                                                    <TableHead className="w-[24%] text-right px-1 sm:px-4 py-2 sm:py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-foreground/75 dark:text-muted-foreground truncate">Base</TableHead>
+                                                    <TableHead className="w-[26%] text-right px-1 sm:px-4 py-2 sm:py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-foreground/75 dark:text-muted-foreground truncate">Relief</TableHead>
                                                     <TableHead className="w-[24%] text-right px-2 sm:px-4 py-2 sm:py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-primary truncate">Final</TableHead>
                                                 </TableRow>
                                             </TableHeader>
@@ -160,10 +160,10 @@ export function SummarySection() {
                                                                     )}
                                                                 </div>
                                                             </TableCell>
-                                                            <TableCell className="text-right text-foreground/85 dark:text-muted-foreground px-1.5 sm:px-4 py-2 sm:py-2.5 truncate text-[11px] xs:text-xs font-semibold tabular-nums">
+                                                            <TableCell className="text-right text-foreground/85 dark:text-muted-foreground px-1 sm:px-4 py-2 sm:py-2.5 whitespace-nowrap text-[10px] xs:text-[10.5px] sm:text-xs font-semibold tabular-nums">
                                                                 {formatCurrency(total)}
                                                             </TableCell>
-                                                            <TableCell className="text-right px-1.5 sm:px-4 py-2 sm:py-2.5 truncate text-[11px] xs:text-xs tabular-nums">
+                                                            <TableCell className="text-right px-1 sm:px-4 py-2 sm:py-2.5 whitespace-nowrap text-[10px] xs:text-[10.5px] sm:text-xs tabular-nums">
                                                                 {(() => {
                                                                     const surplus = sponsorSurpluses ? (sponsorSurpluses[p.id] || 0) : 0;
                                                                     const relief = sponsorReliefs ? (sponsorReliefs[p.id] || 0) : 0;
@@ -193,13 +193,17 @@ export function SummarySection() {
                                                                     return <span className="text-muted-foreground/30">—</span>;
                                                                 })()}
                                                             </TableCell>
-                                                            <TableCell className="text-right font-black px-2 sm:px-4 py-2 sm:py-2.5 truncate text-[11px] xs:text-xs sm:text-sm tabular-nums">
+                                                            <TableCell className="text-right font-black px-2 sm:px-4 py-2 sm:py-2.5 whitespace-nowrap text-[10px] xs:text-[10.5px] sm:text-sm tabular-nums">
                                                                 {(() => {
                                                                     const upfront = p.paidAmount || 0;
                                                                     const remaining = pay - upfront;
 
                                                                     if (isHost || remaining <= 0.01) {
-                                                                        return <span className="text-primary">✓</span>;
+                                                                        return (
+                                                                            <span className="inline-flex items-center justify-end text-primary" aria-label="Settled">
+                                                                                <Check className="w-3.5 h-3.5" />
+                                                                            </span>
+                                                                        );
                                                                     }
                                                                     return <span className="text-foreground">{formatCurrency(remaining)}</span>;
                                                                 })()}

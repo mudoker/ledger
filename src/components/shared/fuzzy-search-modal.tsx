@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ import {
   X,
   Command,
   ArrowUpDown,
+  ArrowUpRight,
   CornerDownLeft,
   SlidersHorizontal
 } from "lucide-react";
@@ -217,6 +219,7 @@ export function FuzzySearchModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showClose={false}
+        data-search-modal="true"
         onKeyDown={handleKeyDown}
         style={{
           top: 'var(--search-modal-top, calc(env(safe-area-inset-top, 0px) + 0.75rem))',
@@ -226,6 +229,7 @@ export function FuzzySearchModal({
         }}
         className="w-[calc(100vw-24px)] sm:w-full max-w-xl flex flex-col p-0 text-foreground shadow-2xl overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 bg-card translate-y-0 sm:[--search-modal-top:4rem] duration-150 data-[state=open]:slide-in-from-top-2 data-[state=closed]:slide-out-to-top-2"
       >
+        <DialogTitle className="sr-only">Search bills, groups, and items</DialogTitle>
         {/* Top Search Bar */}
         <div className="p-3.5 sm:p-4 border-b border-border/60 flex items-center gap-3 shrink-0 bg-muted/20">
           <Search className="w-4 h-4 text-primary shrink-0" />
@@ -502,8 +506,9 @@ export function FuzzySearchModal({
                             </div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0 ml-2">
-                            <span className="text-[10px] text-primary font-bold">
-                              Jump to Bill ↗
+                            <span className="inline-flex items-center gap-0.5 text-[10px] text-primary font-bold">
+                              Jump to Bill
+                              <ArrowUpRight className="w-3 h-3" />
                             </span>
                             {isSelected && (
                               <CornerDownLeft className="w-3.5 h-3.5 text-emerald-500" />
