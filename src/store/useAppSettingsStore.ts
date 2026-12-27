@@ -3,15 +3,18 @@ import { persist } from 'zustand/middleware';
 
 export type StorageMode = 'local' | 'hybrid' | 'cloud';
 export type AppLanguage = 'en' | 'vi';
+export type UiVersion = 'v1' | 'v2';
 
 interface AppSettingsState {
   storageMode: StorageMode;
   language: AppLanguage;
   defaultCurrency: string;
+  uiVersion: UiVersion;
 
   setStorageMode: (mode: StorageMode) => void;
   setLanguage: (lang: AppLanguage) => void;
   setDefaultCurrency: (currency: string) => void;
+  setUiVersion: (version: UiVersion) => void;
 }
 
 export const useAppSettingsStore = create<AppSettingsState>()(
@@ -20,6 +23,7 @@ export const useAppSettingsStore = create<AppSettingsState>()(
       storageMode: 'local',
       language: 'en',
       defaultCurrency: 'VND',
+      uiVersion: 'v2',
 
       setStorageMode: (mode) => {
         set({ storageMode: mode });
@@ -44,6 +48,7 @@ export const useAppSettingsStore = create<AppSettingsState>()(
       },
       setLanguage: (lang) => set({ language: lang }),
       setDefaultCurrency: (currency) => set({ defaultCurrency: currency }),
+      setUiVersion: (version) => set({ uiVersion: version }),
     }),
     {
       name: 'ledger-app-settings',
