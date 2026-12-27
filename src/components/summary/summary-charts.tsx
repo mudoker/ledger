@@ -5,6 +5,18 @@ import {
 } from 'recharts';
 import { CHART_COLORS } from "@/constants/colors";
 
+const V2_DARK_CHART_COLORS = ['#d6c4a5', '#6b88b8', '#94a3b8', '#a6916a', '#506b95', '#c7d2e2'];
+const V2_LIGHT_CHART_COLORS = ['#243656', '#8c7650', '#475569', '#3b6088', '#64748b', '#a6916a'];
+
+function getActiveChartPalette() {
+    if (typeof document !== 'undefined' && document.documentElement.classList.contains('v2-theme-active')) {
+        return document.documentElement.classList.contains('light')
+            ? V2_LIGHT_CHART_COLORS
+            : V2_DARK_CHART_COLORS;
+    }
+    return CHART_COLORS;
+}
+
 interface ChartDataItem {
     name: string;
     fullName?: string;
@@ -58,30 +70,22 @@ export function CostPieChart({ data }: { data: ChartDataItem[] }) {
         <div className="relative group">
             <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
-                    <defs>
-                        {data.map((_, i) => (
-                            <filter id={`glow-${i}`} key={i}>
-                                <feGaussianBlur stdDeviation="2" result="blur" />
-                                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                            </filter>
-                        ))}
-                    </defs>
                     <Pie
                         data={data}
                         cx="50%"
                         cy="50%"
-                        innerRadius={60}
+                        innerRadius={58}
                         outerRadius={90}
-                        paddingAngle={4}
+                        paddingAngle={3}
                         dataKey="value"
                         stroke="none"
+                        isAnimationActive={false}
                     >
                         {data.map((entry, index) => (
                             <Cell
                                 key={`cell-${index}`}
                                 fill={entry.color}
-                                style={{ filter: `url(#glow-${index})` }}
-                                className="transition-all duration-500 hover:opacity-80 cursor-pointer"
+                                className="transition-opacity duration-200 hover:opacity-80 cursor-pointer"
                             />
                         ))}
                     </Pie>
@@ -91,7 +95,7 @@ export function CostPieChart({ data }: { data: ChartDataItem[] }) {
             <div className="flex flex-wrap gap-3 mt-4 justify-center">
                 {data.map((entry, i) => (
                     <div key={i} className="flex items-center gap-2 group/item">
-                        <div className="w-2 h-2 rounded-full transition-transform group-hover/item:scale-125 shadow-[0_0_8px_rgba(0,0,0,0.5)]" style={{ backgroundColor: entry.color, boxShadow: `0 0 10px ${entry.color}44` }} />
+                        <div className="w-2.5 h-2.5 rounded-full transition-transform group-hover/item:scale-125" style={{ backgroundColor: entry.color }} />
                         <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest group-hover/item:text-foreground transition-colors">{entry.name}</span>
                     </div>
                 ))}
@@ -143,12 +147,14 @@ export function buildChartData(
     rawCosts: Record<string, number>,
     finalPayables: Record<string, number>
 ) {
+    const palette = getActiveChartPalette();
+
     const pieData: ChartDataItem[] = people
         .filter(p => (rawCosts[p.id] || 0) > 0)
         .map((p, i) => ({
             name: p.name,
             value: Math.round(rawCosts[p.id] || 0),
-            color: CHART_COLORS[i % CHART_COLORS.length],
+            color: palette[i % palette.length],
         }));
 
     const barData: BarDataItem[] = people.map((p) => ({
@@ -165,7 +171,7 @@ export function buildChartData(
             name: item.name.length > 12 ? item.name.slice(0, 11) + '…' : item.name,
             fullName: item.name,
             value: Math.round(item.price),
-            color: CHART_COLORS[i % CHART_COLORS.length],
+            color: palette[i % palette.length],
         }));
 
     return { pieData, barData, itemCostData };

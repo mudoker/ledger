@@ -38,8 +38,8 @@ const DialogContent = React.forwardRef<
         <DialogPrimitive.Content
             ref={ref}
             style={{
-                top: "var(--dialog-center-y, 50%)",
-                maxHeight: "var(--dialog-max-height, 86dvh)",
+                top: "var(--dialog-center-y, calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2))",
+                maxHeight: "var(--dialog-max-height, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px))",
                 transition: "top 0.22s cubic-bezier(0.16, 1, 0.3, 1), max-height 0.22s cubic-bezier(0.16, 1, 0.3, 1)",
                 ...style,
             }}

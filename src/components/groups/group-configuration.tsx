@@ -252,8 +252,8 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
           roleBadgeText: group.is_owner ? 'Owner' : 'Participant',
           adminTitle: group.is_owner ? 'Group Administration' : 'Group Access',
           adminDescription: group.is_owner
-            ? 'Transfer ownership to another user or permanently delete this group.'
-            : `Managed by ${group.owner_name || 'group owner'}. Only the owner can modify group settings or delete this group.`,
+            ? 'Transfer ownership or delete this group.'
+            : `Managed by ${group.owner_name || 'owner'}. Read-only.`,
           onTransferClick: group.is_owner ? () => setIsTransferModalOpen(true) : undefined,
           onDeleteClick: group.is_owner ? () => setIsDeleteModalOpen(true) : undefined,
           transferButtonText: 'Transfer',
@@ -345,7 +345,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                       )}
                     </div>
                     <p className="text-[11px] text-muted-foreground leading-normal">
-                      Anyone with the group link can view bills and access payment QRs.
+                      Anyone with the link can view bills and QRs.
                     </p>
                   </button>
 
@@ -374,7 +374,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                       )}
                     </div>
                     <p className="text-[11px] text-muted-foreground leading-normal">
-                      Only authenticated group members and bill creators can view.
+                      Invited group members only.
                     </p>
                   </button>
                 </div>
@@ -410,7 +410,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                   )}
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  Upload payment QR codes for each group payer. Visible to all members for instant settlement.
+                  Payment QRs for instant member settlement.
                 </p>
               </div>
 
@@ -423,7 +423,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                   <div className="space-y-1 max-w-sm">
                     <p className="text-xs font-bold text-foreground">No payment QR codes uploaded yet</p>
                     <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      In a group with multiple payers, upload QR codes (Bank transfer, VietQR, PromptPay, Momo, Revolut) for each person so everyone can scan and settle up!
+                      Add VietQR, bank, or wallet QRs for each payer.
                     </p>
                   </div>
                   <Button
@@ -771,7 +771,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
         onOpenChange={(open) => !open && setQrToDelete(null)}
         title="Remove Payment QR?"
         itemName={qrToDelete ? `${qrToDelete.payerName}'s QR code` : ''}
-        description="Are you sure you want to remove this payment QR code? Others will no longer be able to scan it."
+        description="Remove this payment QR code?"
         confirmText="Remove"
         onConfirm={handleConfirmDeleteQr}
       />
@@ -795,7 +795,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
         title="Delete Group?"
         itemName={group.name}
         description={`Are you sure you want to delete "${group.name}"?`}
-        warningNotice="Bills inside this group will NOT be deleted; they will simply be unlinked and remain available in your bills list."
+        warningNotice="Linked bills stay in your bills list as standalone bills."
         confirmText="Delete"
         onConfirm={async () => {
           if (onDeleteGroup) {

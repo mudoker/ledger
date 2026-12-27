@@ -13,9 +13,16 @@ export function DiscrepancyBanner() {
         <div className="flex-none px-3 sm:px-6 md:px-8 lg:px-10 max-w-[94%] 2xl:max-w-[2000px] mx-auto w-full mb-2 sm:mb-4">
              <div className={cn(
                 "p-2.5 sm:p-3 rounded-xl sm:rounded-2xl flex items-center gap-2.5 sm:gap-3 border shadow-sm animate-in fade-in slide-in-from-top-2",
-                discrepancy < 0 ? "bg-red-500/10 border-red-500/20 text-red-600" : "bg-amber-500/10 border-amber-500/20 text-amber-600"
+                discrepancy < 0
+                    ? "bg-red-500/10 border-red-500/20 text-red-700 dark:text-rose-400"
+                    : "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400"
             )}>
-                <div className={cn("w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm", discrepancy < 0 ? "bg-red-500/20 text-red-600" : "bg-amber-500/20 text-amber-600")}>
+                <div className={cn(
+                    "w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm",
+                    discrepancy < 0
+                        ? "bg-red-500/20 text-red-700 dark:text-rose-400"
+                        : "bg-amber-500/20 text-amber-700 dark:text-amber-400"
+                )}>
                     <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </div>
                 <div className="flex-1 min-w-0">

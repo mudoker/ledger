@@ -97,7 +97,7 @@ export function ParticipantCard({
           {email ? (
             <p className="text-[10px] text-muted-foreground truncate">{email}</p>
           ) : (
-            <p className="text-[10px] text-muted-foreground/60 italic">Local Participant</p>
+            <p className="text-[10px] text-muted-foreground/85 italic">Local Participant</p>
           )}
 
           {financialInfo && (
