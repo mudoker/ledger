@@ -5,7 +5,6 @@ import { ItemsSection } from "@/components/items/items-section";
 import { PeopleSection } from "@/components/people/people-section";
 import { SummarySection } from "@/components/summary/summary-section";
 import { ModeToggle } from "@/components/layout/mode-toggle";
-import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Users, Receipt, CreditCard, ArrowLeft, MapPin, Github, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -32,7 +31,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { PullToRefresh } from "@/components/shared/pull-to-refresh";
 import { fetchVndRates } from "@/lib/currency";
-import { useAppSettingsStore } from "@/store/useAppSettingsStore";
+import { useAppSettingsStore, type UiVersion } from "@/store/useAppSettingsStore";
+import { UiVersionSwitcher } from "@/components/shared/ui-version-switcher";
+import { V2Shell } from "@/components/v2/shell/v2-shell";
+import { V2LoginGate } from "@/components/v2/auth/v2-login-gate";
+import { V2LandingPage } from "@/components/v2/landing/v2-landing-page";
+import { V2BillWorkspace } from "@/components/v2/bill/v2-bill-workspace";
+import { V2GroupOverview } from "@/components/v2/group/v2-group-overview";
+import { V2AppSettingsPage } from "@/components/v2/settings/v2-app-settings-page";
+import { V2AccessDeniedPage, V2UnavailableBillPage } from "@/components/v2/shared/v2-status-pages";
 
 const GroupOverview = dynamic(
   () => import("@/components/groups/group-overview").then((m) => m.GroupOverview),
@@ -51,7 +58,18 @@ const AccessDeniedPage = dynamic(
   { ssr: false }
 );
 
-function App() {
+function App({ initialUiVersion }: { initialUiVersion?: UiVersion } = {}) {
+  const uiVersion = useAppSettingsStore((state) => state.uiVersion);
+  const setUiVersion = useAppSettingsStore((state) => state.setUiVersion);
+
+  useEffect(() => {
+    if (initialUiVersion) {
+      setUiVersion(initialUiVersion);
+    }
+  }, [initialUiVersion, setUiVersion]);
+
+  const isV2 = uiVersion === 'v2';
+
   const [view, setView] = useState<'landing' | 'editor' | 'summary' | 'settings' | 'group' | 'app-settings' | 'not-found' | 'access-denied'>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -559,58 +577,165 @@ function App() {
 
   // Mandatory Authentication Gate (Online & Offline)
   if (!user) {
-    return (
-      <ThemeProvider defaultTheme="dark-emerald" storageKey="vite-ui-theme">
+    if (isV2) {
+      return (
         <TooltipProvider delayDuration={100} skipDelayDuration={0}>
-          <LoginGateScreen />
+          <V2Shell view="auth">
+            <V2LoginGate />
+          </V2Shell>
         </TooltipProvider>
-      </ThemeProvider>
+      );
+    }
+    return (
+      <TooltipProvider delayDuration={100} skipDelayDuration={0}>
+        <LoginGateScreen />
+      </TooltipProvider>
     );
   }
 
   // Dedicated 404 Unavailable Shared Bill View
   if (view === 'not-found') {
-    return (
-      <ThemeProvider defaultTheme="dark-emerald" storageKey="vite-ui-theme">
+    if (isV2) {
+      return (
         <TooltipProvider delayDuration={100} skipDelayDuration={0}>
-          <UnavailableBillPage
-            message={notFoundError}
-            onGoHome={() => handleBackToLanding(true)}
-          />
+          <V2Shell view="status">
+            <V2UnavailableBillPage
+              message={notFoundError}
+              onGoHome={() => handleBackToLanding(true)}
+            />
+          </V2Shell>
         </TooltipProvider>
-      </ThemeProvider>
+      );
+    }
+    return (
+      <TooltipProvider delayDuration={100} skipDelayDuration={0}>
+        <UnavailableBillPage
+          message={notFoundError}
+          onGoHome={() => handleBackToLanding(true)}
+        />
+      </TooltipProvider>
     );
   }
 
   // Access Denied / Blocked View with Request Access Push Notification
   if (view === 'access-denied') {
-    return (
-      <ThemeProvider defaultTheme="dark-emerald" storageKey="vite-ui-theme">
+    if (isV2) {
+      return (
         <TooltipProvider delayDuration={100} skipDelayDuration={0}>
-          <AccessDeniedPage
-            billId={requestedBillId || currentBillId || undefined}
-            billName={billName || undefined}
-            onBackToHome={() => handleBackToLanding(true)}
-          />
+          <V2Shell view="status">
+            <V2AccessDeniedPage
+              billId={requestedBillId || currentBillId || undefined}
+              billName={billName || undefined}
+              onBackToHome={() => handleBackToLanding(true)}
+            />
+          </V2Shell>
         </TooltipProvider>
-      </ThemeProvider>
+      );
+    }
+    return (
+      <TooltipProvider delayDuration={100} skipDelayDuration={0}>
+        <AccessDeniedPage
+          billId={requestedBillId || currentBillId || undefined}
+          billName={billName || undefined}
+          onBackToHome={() => handleBackToLanding(true)}
+        />
+      </TooltipProvider>
     );
   }
 
   // App Settings View
   if (view === 'app-settings') {
-    return (
-      <ThemeProvider defaultTheme="dark-emerald" storageKey="vite-ui-theme">
+    if (isV2) {
+      return (
         <TooltipProvider delayDuration={100} skipDelayDuration={0}>
-          <AppSettingsPage onBack={handleCloseSettings} />
+          <V2Shell view="app-settings">
+            <V2AppSettingsPage onBack={handleCloseSettings} />
+          </V2Shell>
         </TooltipProvider>
-      </ThemeProvider>
+      );
+    }
+    return (
+      <TooltipProvider delayDuration={100} skipDelayDuration={0}>
+        <AppSettingsPage onBack={handleCloseSettings} />
+      </TooltipProvider>
+    );
+  }
+
+  // Liquid Glass v2 UI Shell
+  if (isV2) {
+    const v2Backdrop =
+      view === 'group'
+        ? 'group'
+        : view === 'summary'
+        ? 'summary'
+        : view === 'settings'
+        ? 'settings'
+        : view === 'editor'
+        ? 'editor'
+        : 'landing';
+
+    return (
+      <TooltipProvider delayDuration={100} skipDelayDuration={0}>
+        <V2Shell view={v2Backdrop}>
+          {view === 'landing' ? (
+            <V2LandingPage
+              onNewBill={handleStartNewBill}
+              onSelectBill={handleSelectBill}
+              onSelectGroup={handleSelectGroup}
+              onOpenSettings={handleOpenSettings}
+              onLoadDemo={() => {
+                loadSeedData();
+                setView('editor');
+              }}
+            />
+          ) : view === 'group' ? (
+            currentGroup ? (
+              <>
+                <V2GroupOverview
+                  group={currentGroup}
+                  onBack={handleBackToLanding}
+                  onSelectBill={handleSelectBill}
+                  onNewBill={handleStartNewBill}
+                />
+                <FuzzySearchModal
+                  open={isGroupSearchOpen}
+                  onOpenChange={setIsGroupSearchOpen}
+                  onSelectBill={handleSelectBill}
+                  onSelectGroup={handleSelectGroup}
+                />
+              </>
+            ) : (
+              <LoadingScreen message="Loading group..." />
+            )
+          ) : (
+            <V2BillWorkspace
+              view={view === 'summary' ? 'summary' : view === 'settings' ? 'settings' : 'editor'}
+              setView={setView}
+              mobileTab={mobileTab}
+              setMobileTab={setMobileTab}
+              billName={billName}
+              location={location}
+              currentBillId={currentBillId}
+              peopleCount={people.length}
+              itemsCount={items.length}
+              isReadOnly={isReadOnly}
+              hasUser={Boolean(user)}
+              returnToGroupId={returnToGroupId}
+              isReadOnlyModalOpen={isReadOnlyModalOpen}
+              setIsReadOnlyModalOpen={setIsReadOnlyModalOpen}
+              onBack={handleBackFromEditor}
+              onRefresh={handleRefreshActiveBill}
+              onOpenSettings={handleOpenSettings}
+              onStartNewBill={handleStartNewBill}
+            />
+          )}
+        </V2Shell>
+      </TooltipProvider>
     );
   }
 
   return (
-    <ThemeProvider defaultTheme="dark-emerald" storageKey="vite-ui-theme">
-      <TooltipProvider delayDuration={100} skipDelayDuration={0}>
+    <TooltipProvider delayDuration={100} skipDelayDuration={0}>
         <div className={cn(
         "bg-background font-sans text-foreground antialiased selection:bg-foreground/20 flex flex-col items-stretch",
         view === 'landing' || view === 'group' ? "min-h-[100dvh] overflow-y-auto overflow-x-hidden" : "h-[100dvh] max-h-[100dvh] overflow-hidden fixed inset-0"
@@ -644,6 +769,7 @@ function App() {
                       <span className="hidden sm:inline">GitHub</span>
                     </Button>
                   </a>
+                  <UiVersionSwitcher variant="v1" compact />
                   <AuthButton onOpenSettings={handleOpenSettings} />
                   <ModeToggle />
                 </div>
@@ -796,6 +922,7 @@ function App() {
                         <Github className="w-4 h-4" />
                       </Button>
                     </a>
+                    <UiVersionSwitcher variant="v1" compact className="hidden sm:inline-flex" />
                     <AuthButton onOpenSettings={handleOpenSettings} />
                     <ModeToggle />
                   </div>
@@ -918,8 +1045,7 @@ function App() {
           </>
         )}
       </div>
-      </TooltipProvider>
-    </ThemeProvider>
+    </TooltipProvider>
   )
 }
 
