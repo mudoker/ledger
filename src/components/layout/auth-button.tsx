@@ -8,9 +8,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { LogOut, Sparkles, Settings } from 'lucide-react';
+import { Layers, LogOut, Sparkles, Settings } from 'lucide-react';
 import { IS_DEV } from '@/lib/env';
 import { DevLoginModal } from '@/components/layout/dev-login-modal';
+import { useAppSettingsStore } from '@/store/useAppSettingsStore';
+import { cn } from '@/lib/utils';
 
 interface AuthButtonProps {
   avatarOnly?: boolean;
@@ -19,6 +21,10 @@ interface AuthButtonProps {
 
 export function AuthButton({ avatarOnly = true, onOpenSettings }: AuthButtonProps = {}) {
   const { user, isLoading, signOut } = useAuthStore();
+  const uiVersion = useAppSettingsStore((s) => s.uiVersion);
+  const setUiVersion = useAppSettingsStore((s) => s.setUiVersion);
+  const isV2 = uiVersion === 'v2';
+  const nextUiVersion = isV2 ? 'v1' : 'v2';
   const [isDevLoginOpen, setIsDevLoginOpen] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
 
@@ -36,12 +42,18 @@ export function AuthButton({ avatarOnly = true, onOpenSettings }: AuthButtonProp
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant={isV2 ? "ghost" : "outline"}
             size="sm"
-            className={avatarOnly
-              ? "h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-xl border-foreground/15 hover:bg-foreground/5 font-bold transition-all text-xs shrink-0"
-              : "h-8 sm:h-9 gap-2 px-2.5 sm:px-3 rounded-xl border-foreground/15 hover:bg-foreground/5 font-bold transition-all text-xs shrink-0"
-            }
+            className={cn(
+              "font-bold transition-all text-xs shrink-0",
+              isV2
+                ? avatarOnly
+                  ? "v2-glass-pill v2-pressable v2-touch-target h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-full hover:bg-[var(--v2-chip-hover)]"
+                  : "v2-glass-pill v2-pressable h-8 sm:h-9 gap-2 px-2.5 sm:px-3 rounded-full"
+                : avatarOnly
+                  ? "h-8 w-8 sm:h-9 sm:w-9 p-0 rounded-xl border-foreground/15 hover:bg-foreground/5"
+                  : "h-8 sm:h-9 gap-2 px-2.5 sm:px-3 rounded-xl border-foreground/15 hover:bg-foreground/5"
+            )}
             title={user.name || user.email}
           >
             {user.avatar_url ? (
@@ -97,6 +109,19 @@ export function AuthButton({ avatarOnly = true, onOpenSettings }: AuthButtonProp
                   App Settings
                 </Button>
               )}
+
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full justify-start text-xs font-bold gap-2 text-foreground hover:bg-muted h-8"
+                onClick={() => {
+                  setPopoverOpen(false);
+                  setUiVersion(nextUiVersion);
+                }}
+              >
+                <Layers className="w-4 h-4 text-primary" />
+                {isV2 ? 'Switch to Classic v1' : 'Switch to Liquid Glass v2'}
+              </Button>
 
               {IS_DEV && (
                 <Button

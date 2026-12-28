@@ -7,6 +7,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import { useTheme, type Theme } from "./theme-provider"
+import { useAppSettingsStore } from "@/store/useAppSettingsStore"
 import { cn } from "@/lib/utils"
 
 interface ThemeOption {
@@ -55,9 +56,39 @@ const THEME_OPTIONS: ThemeOption[] = [
     },
 ]
 
+const V2_THEME_OPTIONS: ThemeOption[] = [
+    {
+        id: "dark-emerald",
+        label: "Midnight Sapphire",
+        sublabel: "Sapphire & champagne glass",
+        swatchBg: "bg-[#07090f]",
+        swatchDot: "bg-[#d6c4a5]",
+        swatchBorder: "border-slate-700",
+    },
+    {
+        id: "light",
+        label: "Executive Pearl",
+        sublabel: "Crisp pearl & midnight slate",
+        swatchBg: "bg-[#eceff4]",
+        swatchDot: "bg-[#243656]",
+        swatchBorder: "border-slate-300",
+    },
+    {
+        id: "system",
+        label: "System Default",
+        sublabel: "Sync automatically with device theme",
+        swatchBg: "bg-muted",
+        swatchDot: "bg-primary",
+        swatchBorder: "border-border",
+        icon: Monitor,
+    },
+]
+
 export function ModeToggle() {
     const { theme, setTheme, resolvedTheme } = useTheme()
+    const isV2 = useAppSettingsStore((s) => s.uiVersion === 'v2')
     const [open, setOpen] = useState(false)
+    const themeOptions = isV2 ? V2_THEME_OPTIONS : THEME_OPTIONS
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -65,25 +96,34 @@ export function ModeToggle() {
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl relative hover:bg-foreground/5 text-foreground/80 hover:text-foreground transition-all"
+                    className={cn(
+                        "relative transition-all shrink-0",
+                        isV2
+                            ? "v2-glass-pill v2-pressable v2-touch-target h-8 w-8 sm:h-9 sm:w-9 rounded-full text-[var(--v2-text-primary)] hover:bg-[var(--v2-chip-hover)]"
+                            : "h-8 w-8 sm:h-9 sm:w-9 rounded-xl hover:bg-foreground/5 text-foreground/80 hover:text-foreground"
+                    )}
                     title="Appearance & Theme"
                     aria-label="Appearance and Theme"
                 >
                     {resolvedTheme === "light" ? (
-                        <Sun className="h-4 w-4 text-amber-500 transition-transform hover:rotate-45" />
+                        <Sun className={cn("h-4 w-4 transition-transform hover:rotate-45", isV2 ? "text-[var(--v2-accent)]" : "text-amber-500")} />
                     ) : resolvedTheme === "dark-neon" ? (
-                        <Moon className="h-4 w-4 text-[#15df4b] transition-transform hover:-rotate-12" />
+                        <Moon className={cn("h-4 w-4 transition-transform hover:-rotate-12", isV2 ? "text-[var(--v2-accent)]" : "text-[#15df4b]")} />
                     ) : (
-                        <Moon className="h-4 w-4 text-[#10b981] transition-transform hover:-rotate-12" />
+                        <Moon className={cn("h-4 w-4 transition-transform hover:-rotate-12", isV2 ? "text-[var(--v2-accent)]" : "text-[#10b981]")} />
                     )}
 
                     {/* Theme accent indicator dot */}
                     <span
                         className={cn(
-                            "absolute bottom-1 right-1 w-2 h-2 rounded-full border border-background shadow-xs transition-colors",
-                            resolvedTheme === "light" && "bg-amber-500",
-                            resolvedTheme === "dark-neon" && "bg-[#15df4b]",
-                            resolvedTheme === "dark-emerald" && "bg-[#10b981]"
+                            "absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full border border-background transition-colors",
+                            isV2
+                                ? "bg-[var(--v2-accent)]"
+                                : cn(
+                                    resolvedTheme === "light" && "bg-amber-500",
+                                    resolvedTheme === "dark-neon" && "bg-[#15df4b]",
+                                    resolvedTheme === "dark-emerald" && "bg-[#10b981]"
+                                )
                         )}
                     />
                     <span className="sr-only">Toggle theme menu</span>
@@ -93,7 +133,10 @@ export function ModeToggle() {
             <PopoverContent
                 align="end"
                 sideOffset={8}
-                className="w-72 xs:w-80 p-3 shadow-2xl rounded-2xl border-border/80 bg-popover"
+                className={cn(
+                    "w-72 xs:w-80 p-3 shadow-2xl rounded-2xl border-border/80",
+                    isV2 ? "v2-glass-sheet border-[var(--v2-border-strong)]" : "bg-popover"
+                )}
             >
                 <div className="flex items-center gap-2 pb-2.5 mb-2 border-b border-border/60">
                     <div className="w-6 h-6 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
@@ -108,8 +151,10 @@ export function ModeToggle() {
                 </div>
 
                 <div className="space-y-1">
-                    {THEME_OPTIONS.map((opt) => {
-                        const isSelected = theme === opt.id
+                    {themeOptions.map((opt) => {
+                        const isSelected = isV2 && opt.id === "dark-emerald"
+                            ? theme === "dark-emerald" || theme === "dark-neon" || theme === "dark"
+                            : theme === opt.id
 
                         return (
                             <button

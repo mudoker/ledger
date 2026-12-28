@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Share2, Globe, Users } from "lucide-react";
 import { generateShareUrl } from "@/lib/share";
 import { useBillStore } from "@/store/useBillStore";
+import { useAppSettingsStore } from "@/store/useAppSettingsStore";
+import { cn } from "@/lib/utils";
 import { EnableSharingModal } from "@/components/shared/enable-sharing-modal";
 import { SharingManagementModal } from "@/components/shared/sharing-management-modal";
 import { DisableSharingModal } from "@/components/shared/disable-sharing-modal";
@@ -31,6 +33,7 @@ export function ShareButton() {
     const [isRevoking, setIsRevoking] = useState(false);
     const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
 
+    const isV2 = useAppSettingsStore((s) => s.uiVersion === 'v2');
     const isShared = sharingStatus === 'shared';
 
     const handleShareClick = () => {
@@ -74,14 +77,19 @@ export function ShareButton() {
     return (
         <>
             <Button
-                variant={isShared ? "default" : "outline"}
+                variant={isShared ? "default" : isV2 ? "ghost" : "outline"}
                 size="icon"
                 onClick={handleShareClick}
-                className={
-                    isShared
-                        ? "h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shrink-0 relative shadow-sm"
-                        : "h-8 w-8 sm:h-9 sm:w-9 rounded-xl border-foreground/10 hover:bg-foreground/5 hover:text-primary transition-all shrink-0 relative"
-                }
+                className={cn(
+                    "transition-all shrink-0 relative",
+                    isV2
+                        ? isShared
+                            ? "v2-btn-amber v2-pressable v2-touch-target h-8 w-8 sm:h-9 sm:w-9 rounded-full"
+                            : "v2-glass-pill v2-pressable v2-touch-target h-8 w-8 sm:h-9 sm:w-9 rounded-full text-[var(--v2-text-primary)] hover:bg-[var(--v2-chip-hover)]"
+                        : isShared
+                            ? "h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+                            : "h-8 w-8 sm:h-9 sm:w-9 rounded-xl border-foreground/10 hover:bg-foreground/5 hover:text-primary"
+                )}
                 title={
                     isShared
                         ? `Shared bill (${visibility === 'public' ? 'Public' : 'Restricted'}). Click to manage.`

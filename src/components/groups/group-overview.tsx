@@ -36,6 +36,7 @@ import { EditGroupModal } from '@/components/shared/edit-group-modal';
 import { CreateBillModal, type CreateBillFormData } from '@/components/shared/create-bill-modal';
 import { DeleteConfirmationModal } from '@/components/shared/delete-confirmation-modal';
 import { ModeToggle } from '@/components/layout/mode-toggle';
+import { UiVersionSwitcher } from '@/components/shared/ui-version-switcher';
 import { GroupSummary } from './group-summary';
 import { GroupConfiguration } from './group-configuration';
 import type { BillGroupDetail } from '@/../db/types';
@@ -329,6 +330,7 @@ export function GroupOverview({ group, onBack, onSelectBill, onNewBill }: GroupO
                 </Button>
               </>
             )}
+            <UiVersionSwitcher variant="v1" compact />
             <ModeToggle />
           </div>
         </div>

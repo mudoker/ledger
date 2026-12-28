@@ -6,6 +6,7 @@ import { useTheme, type Theme } from '@/components/layout/theme-provider';
 import { useTranslation } from '@/lib/i18n';
 import { CurrencyDropdown } from '@/components/shared/currency-dropdown';
 import { CountryFlag } from '@/components/shared/country-flag';
+import { UiVersionSwitcher } from '@/components/shared/ui-version-switcher';
 import {
   APP_METADATA,
   PRIVACY_POLICY,
@@ -134,9 +135,12 @@ export function AppSettingsPage({ onBack }: AppSettingsPageProps) {
               <p className="text-xs text-muted-foreground hidden sm:block">{t.settingsSubtitle}</p>
             </div>
           </div>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold shrink-0">
-            v{APP_METADATA.version} (b{APP_METADATA.build})
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <UiVersionSwitcher variant="v1" compact />
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold shrink-0">
+              v{APP_METADATA.version} (b{APP_METADATA.build})
+            </span>
+          </div>
         </div>
       </div>
 
