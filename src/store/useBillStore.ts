@@ -501,24 +501,18 @@ export const useBillStore = create<BillState>()(
                 })),
 
             addItem: (name, price, quantity = 1) =>
-                set((state) => {
-                    const defaultAssignments: Record<string, number> = {};
-                    state.people.forEach((p) => {
-                        defaultAssignments[p.id] = 1;
-                    });
-                    return {
-                        items: [
-                            ...state.items,
-                            {
-                                id: crypto.randomUUID(),
-                                name,
-                                price,
-                                quantity,
-                                assignments: defaultAssignments,
-                            },
-                        ],
-                    };
-                }),
+                set((state) => ({
+                    items: [
+                        ...state.items,
+                        {
+                            id: crypto.randomUUID(),
+                            name,
+                            price,
+                            quantity,
+                            assignments: {},
+                        },
+                    ],
+                })),
 
             updateItem: (id, data) =>
                 set((state) => ({

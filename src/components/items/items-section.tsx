@@ -96,7 +96,7 @@ export function ItemsSection() {
                                 <div className="absolute inset-0 bg-primary/5 opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none" />
                                 <div className="relative space-y-2">
                                     <Input
-                                        placeholder="Item name (e.g. Wagyu Beef)..."
+                                        placeholder="Item name"
                                         value={newItemName}
                                         onChange={(e) => setNewItemName(e.target.value)}
                                         className="h-8 sm:h-9 bg-background/60 border-foreground/10 rounded-lg focus-visible:ring-1 focus-visible:ring-primary/40 font-semibold px-2.5 sm:px-3 text-xs placeholder:text-muted-foreground/60 placeholder:text-xs"

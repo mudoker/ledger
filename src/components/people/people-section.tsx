@@ -133,7 +133,7 @@ export function PeopleSection() {
                                     <div className="relative flex items-center">
                                         <UserPlus className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none group-focus-within:text-primary transition-colors" />
                                         <Input
-                                            placeholder="Add friend name or email..."
+                                            placeholder="Name or email..."
                                             value={newName}
                                             onChange={(e) => {
                                                 const val = e.target.value;

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Label } from "@/components/ui/label";
 import { MoreHorizontal, Trash2, Edit2, Users, Check, X, Plus, Minus } from "lucide-react";
 import { useBillStore, type Item } from "@/store/useBillStore";
@@ -181,7 +180,7 @@ export function ItemRow({ item }: { item: Item }) {
                                             <span className="bg-amber-500/10 text-amber-600 dark:text-amber-400 px-1.5 py-0.5 rounded border border-amber-500/20 font-black tabular-nums">{assignedPeopleIds.length}</span> members sharing
                                         </>
                                     ) : (
-                                        people.length > 0 ? "Default total split" : "Awaiting participants"
+                                        people.length > 0 ? "No one assigned" : "Awaiting participants"
                                     )}
                                 </span>
                             </div>
@@ -208,29 +207,29 @@ export function ItemRow({ item }: { item: Item }) {
                     </div>
             )}
 
-            {/* Splits row */}
-            <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-2 sm:mt-4 items-center">
+            {/* Stable single-line trigger row so adding/removing chips never shifts the Popover anchor */}
+            <div className="mt-2.5 flex items-center justify-between gap-2">
                 <Popover>
                     <PopoverTrigger asChild>
-                        <Button variant="outline" size="sm" className="h-7 sm:h-8 text-[9px] font-black uppercase tracking-widest gap-1.5 border-foreground/10 bg-foreground/5 text-foreground hover:bg-foreground/10 rounded-full px-2.5 sm:px-3 transition-all shrink-0 touch-manipulation active:scale-95">
+                        <Button variant="outline" size="sm" className="h-7 sm:h-8 text-[9px] font-black uppercase tracking-widest gap-1.5 border-foreground/10 bg-foreground/5 text-foreground hover:bg-foreground/10 rounded-full px-2.5 sm:px-3 transition-colors shrink-0 touch-manipulation active:scale-95">
                             <Users className="w-3.5 h-3.5" />
                             {isReadOnly ? "View Splits" : (assignedPeopleIds.length > 0 ? "Modify Splits" : "Assign Shares")}
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[min(340px,calc(100vw-2rem))] p-0 bg-background/95 backdrop-blur-xl border-primary/20 shadow-2xl" align="start">
-                        <div className="p-3 sm:p-4 border-b border-foreground/5 bg-primary/5">
+                    <PopoverContent className="w-[min(340px,calc(100vw-2rem))] p-0 border-border shadow-2xl overflow-hidden" align="start">
+                        <div className="p-3 sm:p-3.5 border-b border-border/60 bg-muted/30">
                             <div className="flex items-center justify-between gap-2">
                                 <div className="space-y-0.5 min-w-0 flex-1">
-                                    <div className="font-black text-[11px] uppercase tracking-widest text-foreground truncate" title={item.name}>{item.name}</div>
-                                    <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter opacity-70">
-                                        {formatCurrency(lineTotal)} · {qty} units
+                                    <div className="font-bold text-[11px] uppercase tracking-wider text-foreground truncate" title={item.name}>{item.name}</div>
+                                    <div className="text-[10px] font-medium text-muted-foreground tabular-nums">
+                                        {formatCurrency(lineTotal)} · {qty} {qty === 1 ? "unit" : "units"}
                                     </div>
                                 </div>
                                 {!isReadOnly && (
                                     <Button
                                         variant="ghost"
                                         size="sm"
-                                        className="h-7 sm:h-8 text-[9px] font-black uppercase px-2.5 sm:px-3 text-primary hover:bg-primary/10 rounded-full border border-primary/20 shrink-0"
+                                        className="h-7 text-[10px] font-bold uppercase px-2.5 text-primary hover:bg-primary/10 rounded-full border border-primary/25 shrink-0"
                                         onClick={toggleAll}
                                     >
                                         {people.length > 0 && assignedPeopleIds.length === people.length ? "Clear all" : "Split all"}
@@ -238,62 +237,63 @@ export function ItemRow({ item }: { item: Item }) {
                                 )}
                             </div>
                         </div>
-                        <div className="h-64 sm:h-72">
-                            <ScrollArea className="h-full w-full">
-                                <div className="p-2 space-y-1">
-                                    {people.map((p) => {
-                                        const pQty = assignments[p.id];
-                                        const isSelected = pQty !== undefined;
-                                        return (
-                                            <div
-                                                key={p.id}
+                        <div className="max-h-64 sm:max-h-72 overflow-y-auto overscroll-contain">
+                            <div className="p-2 space-y-1">
+                                {people.map((p) => {
+                                    const pQty = assignments[p.id];
+                                    const isSelected = pQty !== undefined;
+                                    return (
+                                        <div
+                                            key={p.id}
+                                            className={cn(
+                                                "min-h-[42px] flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border transition-colors duration-100",
+                                                isSelected ? "bg-primary/10 border-primary/20" : "hover:bg-foreground/5 border-transparent"
+                                            )}
+                                        >
+                                            <button
+                                                type="button"
+                                                disabled={isReadOnly}
+                                                onClick={() => !isReadOnly && togglePerson(p.id)}
                                                 className={cn(
-                                                    "flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200",
-                                                    isSelected ? "bg-primary/10 border border-primary/10" : "hover:bg-foreground/5 border border-transparent"
+                                                    "flex flex-1 min-w-0 items-center gap-2.5 text-left",
+                                                    !isReadOnly && "cursor-pointer"
                                                 )}
                                             >
-                                                <div
+                                                <span
                                                     className={cn(
-                                                        "w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all",
-                                                        !isReadOnly && "cursor-pointer",
+                                                        "w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors duration-100",
                                                         isSelected
                                                             ? "border-primary bg-primary text-primary-foreground"
                                                             : "border-foreground/20 bg-background/50"
                                                     )}
-                                                    onClick={() => !isReadOnly && togglePerson(p.id)}
                                                 >
-                                                    {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                                                </div>
-                                                <div className={cn("flex-1 min-w-0 pr-2", !isReadOnly && "cursor-pointer")} onClick={() => !isReadOnly && togglePerson(p.id)}>
-                                                    <div className={cn("text-xs font-black tracking-tight flex items-center gap-1.5", isSelected ? "text-foreground" : "text-muted-foreground")}>
-                                                        <span className="truncate">{p.name}</span>
-                                                        {!(p.userId || p.email) && (
-                                                            <span className="text-[8px] font-black uppercase px-1 py-0.2 rounded bg-muted text-muted-foreground border border-border shrink-0">
-                                                                Anon
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    {isSelected && (
-                                                        <div className="text-[10px] font-bold text-primary tabular-nums mt-0.5">
-                                                            {formatCurrency(getPersonShare(pQty))}
-                                                        </div>
+                                                    {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
+                                                </span>
+                                                <span className={cn("text-xs font-semibold tracking-tight flex items-center gap-1.5 min-w-0 flex-1", isSelected ? "text-foreground" : "text-muted-foreground")}>
+                                                    <span className="truncate">{p.name}</span>
+                                                    {!(p.userId || p.email) && (
+                                                        <span className="text-[8px] font-bold uppercase px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0 leading-none">
+                                                            Anon
+                                                        </span>
                                                     )}
-                                                </div>
+                                                </span>
+                                            </button>
+                                            <div className="flex items-center gap-1.5 shrink-0 min-w-[68px] justify-end">
                                                 {isSelected && qty > 1 && (
                                                     <div
-                                                        className="flex items-center gap-1 shrink-0 bg-background/80 px-2 py-1 rounded-xl border border-foreground/10 hover:border-foreground/20 transition-all shadow-sm"
+                                                        className="flex items-center gap-0.5 bg-background/80 px-1 py-0.5 rounded-lg border border-border"
                                                         onClick={(e) => e.stopPropagation()}
                                                     >
                                                         {isReadOnly ? (
-                                                            <span className="text-[11px] font-black text-foreground tabular-nums px-1">
-                                                                ×{Math.round(pQty)}
+                                                            <span className="text-[10px] font-bold text-foreground tabular-nums px-1">
+                                                                ×{Math.round(pQty)}/{qty}
                                                             </span>
                                                         ) : (
-                                                            <div className="flex items-center gap-0.5">
+                                                            <>
                                                                 <button
                                                                     type="button"
                                                                     disabled={Math.round(pQty) <= 1}
-                                                                    className="h-6 w-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/10 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all touch-manipulation"
+                                                                    className="h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/10 disabled:opacity-30 disabled:pointer-events-none transition-colors touch-manipulation"
                                                                     onClick={(e) => {
                                                                         e.stopPropagation();
                                                                         updatePersonQty(p.id, Math.round(pQty || 1) - 1);
@@ -309,7 +309,7 @@ export function ItemRow({ item }: { item: Item }) {
                                                                         const parsed = parseInt(e.target.value, 10);
                                                                         updatePersonQty(p.id, isNaN(parsed) ? 1 : parsed);
                                                                     }}
-                                                                    className="h-6 w-8 text-[11px] p-0 text-center font-black bg-transparent border-none focus-visible:ring-0 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                                    className="h-5 w-6 text-[10px] p-0 text-center font-bold bg-transparent border-none focus-visible:ring-0 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                                                     step={1}
                                                                     min={1}
                                                                     max={qty}
@@ -318,7 +318,7 @@ export function ItemRow({ item }: { item: Item }) {
                                                                 <button
                                                                     type="button"
                                                                     disabled={Math.round(pQty) >= qty}
-                                                                    className="h-6 w-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/10 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all touch-manipulation"
+                                                                    className="h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/10 disabled:opacity-30 disabled:pointer-events-none transition-colors touch-manipulation"
                                                                     onClick={(e) => {
                                                                         e.stopPropagation();
                                                                         updatePersonQty(p.id, Math.round(pQty || 1) + 1);
@@ -327,108 +327,108 @@ export function ItemRow({ item }: { item: Item }) {
                                                                 >
                                                                     <Plus className="w-2.5 h-2.5" />
                                                                 </button>
-                                                            </div>
+                                                            </>
                                                         )}
-                                                        <span className="text-[9px] font-black uppercase tracking-tighter text-muted-foreground/70 pr-0.5 select-none">
-                                                            / {qty}
-                                                        </span>
                                                     </div>
                                                 )}
+                                                <span className={cn("text-[11px] font-semibold tabular-nums text-right", isSelected ? "text-primary" : "text-transparent select-none")}>
+                                                    {isSelected ? formatCurrency(getPersonShare(pQty)) : "0"}
+                                                </span>
                                             </div>
-                                        )
-                                    })}
-                                    {people.length === 0 && (
-                                        <div className="flex flex-col items-center justify-center py-10 gap-3 opacity-30">
-                                            <Users className="w-8 h-8" />
-                                            <p className="text-[10px] font-black uppercase tracking-[0.2em]">Awaiting participants</p>
                                         </div>
-                                    )}
-                                </div>
-                            </ScrollArea>
+                                    );
+                                })}
+                                {people.length === 0 && (
+                                    <div className="flex flex-col items-center justify-center py-8 gap-2 opacity-40">
+                                        <Users className="w-7 h-7" />
+                                        <p className="text-[10px] font-bold uppercase tracking-wider">Awaiting participants</p>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </PopoverContent>
                 </Popover>
+            </div>
 
-                {/* Person badges with click/tap Popover */}
-                {people.length > 0 && assignedPeopleIds.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                        {people.filter(p => assignments[p.id] !== undefined).slice(0, 8).map(p => {
-                            const pQty = assignments[p.id];
-                            const pShare = getPersonShare(pQty);
-                            const isAppMember = Boolean(p.userId || p.email);
+            {/* Person badges row rendered separately below trigger */}
+            {people.length > 0 && assignedPeopleIds.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                    {people.filter(p => assignments[p.id] !== undefined).slice(0, 8).map(p => {
+                        const pQty = assignments[p.id];
+                        const pShare = getPersonShare(pQty);
+                        const isAppMember = Boolean(p.userId || p.email);
 
-                            return (
-                                <Popover key={p.id}>
-                                    <PopoverTrigger asChild>
-                                        <button
-                                            type="button"
-                                            title={`${p.name}: ${formatCurrency(pShare)} ${qty > 1 && Math.round(pQty) > 1 ? `(${Math.round(pQty)} of ${qty} portions)` : ''}`}
-                                            className="px-2.5 py-1 rounded-lg text-[10px] border font-bold uppercase tracking-tight transition-all flex items-center gap-1.5 bg-foreground/[0.04] hover:bg-foreground/[0.08] hover:border-foreground/20 border-foreground/10 text-muted-foreground hover:text-foreground cursor-pointer touch-manipulation active:scale-95"
-                                        >
-                                            <span className="truncate max-w-[70px] sm:max-w-[100px]">{p.name}</span>
-                                            {!isAppMember && (
-                                                <span className="text-[8px] font-bold px-1 py-0.2 rounded bg-muted text-muted-foreground border border-border shrink-0">
-                                                    Anon
-                                                </span>
-                                            )}
-                                            {qty > 1 && Math.round(pQty) > 1 && (
-                                                <span className="text-amber-500 font-black">×{Math.round(pQty)}</span>
-                                            )}
-                                        </button>
-                                    </PopoverTrigger>
-                                    <PopoverContent side="top" align="center" sideOffset={6} className="w-auto min-w-[140px] max-w-xs text-xs p-2.5 space-y-1 shadow-2xl border-border bg-popover/95 backdrop-blur-md rounded-xl z-[200]">
-                                        <div className="flex items-center gap-1.5 font-bold">
-                                            <span className="text-foreground">{p.name}</span>
-                                            {isAppMember ? (
-                                                <span className="text-[8px] font-black uppercase px-1 py-0.2 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
-                                                    Member
-                                                </span>
-                                            ) : (
-                                                <span className="text-[8px] font-black uppercase px-1 py-0.2 rounded bg-muted text-muted-foreground border border-border shrink-0">
-                                                    Anon
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="text-primary font-black text-xs tabular-nums">
-                                            {formatCurrency(pShare)}
-                                            {qty > 1 && Math.round(pQty) > 1 && (
-                                                <span className="text-muted-foreground font-normal ml-1.5 text-[11px]">
-                                                    ({Math.round(pQty)} of {qty} portions)
-                                                </span>
-                                            )}
-                                        </div>
-                                    </PopoverContent>
-                                </Popover>
-                            );
-                        })}
-                        {assignedPeopleIds.length > 8 && (
-                            <Popover>
+                        return (
+                            <Popover key={p.id}>
                                 <PopoverTrigger asChild>
                                     <button
                                         type="button"
-                                        className="px-2 py-1 rounded-lg text-[10px] font-black bg-primary/10 text-primary border border-primary/20 cursor-pointer hover:bg-primary/20 transition-colors"
+                                        title={`${p.name}: ${formatCurrency(pShare)} ${qty > 1 && Math.round(pQty) > 1 ? `(${Math.round(pQty)} of ${qty} portions)` : ''}`}
+                                        className="px-2.5 py-1 rounded-lg text-[10px] border font-bold uppercase tracking-tight transition-colors flex items-center gap-1.5 bg-foreground/[0.04] hover:bg-foreground/[0.08] hover:border-foreground/20 border-foreground/10 text-muted-foreground hover:text-foreground cursor-pointer touch-manipulation active:scale-95"
                                     >
-                                        +{assignedPeopleIds.length - 8}
+                                        <span className="truncate max-w-[70px] sm:max-w-[100px]">{p.name}</span>
+                                        {!isAppMember && (
+                                            <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0 leading-none">
+                                                Anon
+                                            </span>
+                                        )}
+                                        {qty > 1 && Math.round(pQty) > 1 && (
+                                            <span className="text-amber-500 font-black">×{Math.round(pQty)}</span>
+                                        )}
                                     </button>
                                 </PopoverTrigger>
-                                <PopoverContent side="top" align="center" sideOffset={6} className="w-auto min-w-[160px] max-w-xs text-xs p-2.5 space-y-1.5 shadow-2xl border-border bg-popover/95 backdrop-blur-md rounded-xl z-[200]">
-                                    <div className="font-bold text-muted-foreground text-[10px] uppercase">
-                                        +{assignedPeopleIds.length - 8} More Participants:
+                                <PopoverContent side="top" align="center" sideOffset={6} className="w-auto min-w-[140px] max-w-xs text-xs p-2.5 space-y-1 shadow-2xl border-border rounded-xl z-[200]">
+                                    <div className="flex items-center gap-1.5 font-bold">
+                                        <span className="text-foreground">{p.name}</span>
+                                        {isAppMember ? (
+                                            <span className="text-[8px] font-black uppercase px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0 leading-none">
+                                                Member
+                                            </span>
+                                        ) : (
+                                            <span className="text-[8px] font-black uppercase px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0 leading-none">
+                                                Anon
+                                            </span>
+                                        )}
                                     </div>
-                                    <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
-                                        {people.filter(p => assignments[p.id] !== undefined).slice(8).map(extra => (
-                                            <div key={extra.id} className="flex justify-between items-center gap-3 text-xs">
-                                                <span className="truncate text-foreground font-medium">{extra.name}</span>
-                                                <span className="font-bold text-primary tabular-nums">{formatCurrency(getPersonShare(assignments[extra.id]))}</span>
-                                            </div>
-                                        ))}
+                                    <div className="text-primary font-black text-xs tabular-nums">
+                                        {formatCurrency(pShare)}
+                                        {qty > 1 && Math.round(pQty) > 1 && (
+                                            <span className="text-muted-foreground font-normal ml-1.5 text-[11px]">
+                                                ({Math.round(pQty)} of {qty} portions)
+                                            </span>
+                                        )}
                                     </div>
                                 </PopoverContent>
                             </Popover>
-                        )}
-                    </div>
-                )}
-            </div>
+                        );
+                    })}
+                    {assignedPeopleIds.length > 8 && (
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <button
+                                    type="button"
+                                    className="px-2 py-1 rounded-lg text-[10px] font-black bg-primary/10 text-primary border border-primary/20 cursor-pointer hover:bg-primary/20 transition-colors"
+                                >
+                                    +{assignedPeopleIds.length - 8}
+                                </button>
+                            </PopoverTrigger>
+                            <PopoverContent side="top" align="center" sideOffset={6} className="w-auto min-w-[160px] max-w-xs text-xs p-2.5 space-y-1.5 shadow-2xl border-border rounded-xl z-[200]">
+                                <div className="font-bold text-muted-foreground text-[10px] uppercase">
+                                    +{assignedPeopleIds.length - 8} More Participants:
+                                </div>
+                                <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
+                                    {people.filter(p => assignments[p.id] !== undefined).slice(8).map(extra => (
+                                        <div key={extra.id} className="flex justify-between items-center gap-3 text-xs">
+                                            <span className="truncate text-foreground font-medium">{extra.name}</span>
+                                            <span className="font-bold text-primary tabular-nums">{formatCurrency(getPersonShare(assignments[extra.id]))}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </PopoverContent>
+                        </Popover>
+                    )}
+                </div>
+            )}
 
             <DeleteConfirmationModal
                 open={showDeleteModal}
