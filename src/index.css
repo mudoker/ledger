@@ -249,3 +249,8 @@
   }
 }
 
+html[data-keyboard-open="true"] .keyboard-hide,
+html[data-input-focused="true"] .keyboard-hide {
+  display: none !important;
+}
+

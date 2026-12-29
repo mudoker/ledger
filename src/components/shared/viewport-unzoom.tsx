@@ -60,6 +60,12 @@ export const isInputField = (el: Element | null): boolean => {
 };
 
 /**
+ * Tracks baseline viewport height so keyboard open/close is detected reliably
+ * across browsers that resize the visual viewport OR shrink innerHeight.
+ */
+let maxViewportH = 0;
+
+/**
  * Calculates current visible viewport coordinates and updates CSS variables on root.
  * Directly updates CSS custom properties to avoid heavy React component re-renders.
  */
@@ -68,6 +74,7 @@ export function updateViewportState() {
 
   const vv = window.visualViewport;
   const root = document.documentElement;
+  const activeFocused = isInputField(document.activeElement);
 
   if (!vv) {
     root.style.setProperty("--keyboard-height", "0px");
@@ -84,16 +91,25 @@ export function updateViewportState() {
   const visibleH = vv.height;
   const offsetTop = vv.offsetTop || 0;
 
+  if (!activeFocused && visibleH > maxViewportH) {
+    maxViewportH = visibleH;
+  } else if (maxViewportH === 0) {
+    maxViewportH = Math.max(windowH, visibleH);
+  }
+
   // Software keyboard height
   // In iOS / WebKit, window.innerHeight stays constant while vv.height decreases.
+  // In Android / Chrome, innerHeight may shrink alongside vv.height, so compare against maxViewportH.
   const rawKeyboardH = windowH - visibleH - offsetTop;
-  const isKeyboardOpen = rawKeyboardH > 50;
-  const keyboardHeight = isKeyboardOpen ? Math.max(0, Math.round(rawKeyboardH)) : 0;
+  const baselineDrop = maxViewportH > 0 ? maxViewportH - visibleH : 0;
+  const isKeyboardOpen = rawKeyboardH > 50 || (activeFocused && baselineDrop > 120);
+  const keyboardHeight = isKeyboardOpen
+    ? Math.max(0, Math.round(rawKeyboardH > 50 ? rawKeyboardH : baselineDrop - offsetTop))
+    : 0;
 
   if (isKeyboardOpen) {
     // Position dialog in the vertical center of the visible area above the keyboard
     const centerY = Math.round(offsetTop + visibleH / 2);
-    // Keep 12px margin top and bottom so dialog never collides with status bar or keyboard
     const maxDialogH = Math.max(160, Math.round(visibleH - 24));
 
     root.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
@@ -176,24 +192,28 @@ export function ViewportUnzoom() {
     if (typeof window === "undefined" || typeof document === "undefined") return;
 
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let focusOutTimeoutId: ReturnType<typeof setTimeout> | undefined;
 
-    // Helper to run staggered checks across the keyboard animation lifecycle
+    maxViewportH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+
+    // Helper to run checks across the keyboard animation lifecycle only when needed
     const scheduleChecks = (el: HTMLElement) => {
       updateViewportState();
       scrollActiveInputIntoView(el);
 
-      const delays = [60, 150, 280, 420];
-      delays.forEach((delay) => {
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
         setTimeout(() => {
           updateViewportState();
           scrollActiveInputIntoView(el);
-        }, delay);
-      });
+        }, 180);
+      }
     };
 
-    // When an input gains focus, push the view up and scroll input into view
+    // When an input gains focus, mark root immediately and update viewport state
     const handleFocusIn = (e: FocusEvent) => {
       if (isInputField(e.target as Element)) {
+        if (focusOutTimeoutId) clearTimeout(focusOutTimeoutId);
+        document.documentElement.setAttribute("data-input-focused", "true");
         scheduleChecks(e.target as HTMLElement);
       }
     };
@@ -224,9 +244,16 @@ export function ViewportUnzoom() {
       }
     };
 
-    // When an input loses focus, reset viewport state and perform auto-unzoom
+    // When an input loses focus, reset focus/viewport state and perform auto-unzoom
     const handleFocusOut = (e: FocusEvent) => {
       if (isInputField(e.target as Element)) {
+        if (focusOutTimeoutId) clearTimeout(focusOutTimeoutId);
+        focusOutTimeoutId = setTimeout(() => {
+          if (!isInputField(document.activeElement)) {
+            document.documentElement.removeAttribute("data-input-focused");
+          }
+        }, 50);
+
         if (timeoutId) clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
           if (!isInputField(document.activeElement)) {
@@ -235,6 +262,14 @@ export function ViewportUnzoom() {
           }
         }, 80);
       }
+    };
+
+    const handleOrientationChange = () => {
+      maxViewportH = 0;
+      setTimeout(() => {
+        maxViewportH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        updateViewportState();
+      }, 200);
     };
 
     // When visualViewport resizes (e.g. keyboard opens/closes)
@@ -255,6 +290,7 @@ export function ViewportUnzoom() {
     document.addEventListener("focusout", handleFocusOut, true);
     document.addEventListener("touchstart", handleTouchStart, { passive: true });
     document.addEventListener("click", handleClick, true);
+    window.addEventListener("orientationchange", handleOrientationChange);
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", handleViewportResize);
@@ -266,10 +302,12 @@ export function ViewportUnzoom() {
 
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
+      if (focusOutTimeoutId) clearTimeout(focusOutTimeoutId);
       document.removeEventListener("focusin", handleFocusIn, true);
       document.removeEventListener("focusout", handleFocusOut, true);
       document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("click", handleClick, true);
+      window.removeEventListener("orientationchange", handleOrientationChange);
       if (window.visualViewport) {
         window.visualViewport.removeEventListener("resize", handleViewportResize);
         window.visualViewport.removeEventListener("scroll", handleViewportScroll);

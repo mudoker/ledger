@@ -136,14 +136,14 @@ export function V2FloatingDock<T extends string = string>({
       <div
         aria-hidden="true"
         className={cn(
-          'v2-bottom-fade pointer-events-none fixed bottom-0 left-0 right-0 z-40 h-24 [html[data-keyboard-open="true"]_&]:hidden',
+          'v2-bottom-fade keyboard-hide pointer-events-none fixed bottom-0 left-0 right-0 z-40 h-24',
           desktopHidden && 'md:hidden'
         )}
       />
       <nav
         aria-label="Mobile Navigation"
         className={cn(
-          'fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.7rem)] left-3 right-3 z-50 mx-auto max-w-[420px] [html[data-keyboard-open="true"]_&]:hidden',
+          'keyboard-hide fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.7rem)] left-3 right-3 z-50 mx-auto max-w-[420px]',
           desktopHidden && 'md:hidden',
           className
         )}
