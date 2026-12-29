@@ -5,8 +5,9 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "display_override": ["standalone", "fullscreen"],
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
   "orientation": "portrait",
   "categories": ["finance", "utilities", "productivity"],
   "icons": [

@@ -81,6 +81,19 @@ export function ThemeProvider({
             } else {
                 root.classList.add("dark", "theme-emerald")
             }
+
+            const isLight = resolved === "light"
+            const isV2 = root.classList.contains("v2-theme-active")
+            root.style.colorScheme = isLight ? "light" : "dark"
+            const themeColor = isV2
+                ? isLight
+                    ? "#eceff4"
+                    : "#07090f"
+                : isLight
+                  ? "#ffffff"
+                  : "#09090b"
+            const metas = document.querySelectorAll('meta[name="theme-color"]')
+            metas.forEach((meta) => meta.setAttribute("content", themeColor))
         }
 
         applyTheme(theme)
