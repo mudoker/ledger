@@ -121,47 +121,40 @@ export function TransferOwnershipModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showClose={false} className="w-[calc(100vw-28px)] sm:w-full max-w-md max-h-[88vh] max-h-[88dvh] flex flex-col p-4 sm:p-6 text-foreground shadow-2xl overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 bg-card">
-        <DialogHeader className="space-y-1.5 text-left pb-3.5 border-b border-border/60 shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 mb-1">
-            <UserCheck className="w-5 h-5" />
-          </div>
-          <DialogTitle className="text-base sm:text-lg font-bold tracking-tight">
+      <DialogContent showClose={true} className="w-[calc(100vw-24px)] sm:w-full max-w-md max-h-[88dvh] flex flex-col p-4 sm:p-5 text-foreground shadow-2xl overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 bg-card gap-0">
+        <DialogHeader className="space-y-0.5 text-left pb-2.5 pr-8 border-b border-border/60 shrink-0">
+          <DialogTitle className="text-base font-bold tracking-tight">
             Transfer Ownership
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-            Reassign primary administrative ownership of &ldquo;{targetName}&rdquo; to another user.
+          <DialogDescription className="text-xs text-muted-foreground">
+            Reassign &ldquo;{targetName}&rdquo; to another user.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto space-y-4 py-3.5 pr-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-3 py-3 pr-0.5">
           {/* Warning Banner */}
-          <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 space-y-1.5">
-            <div className="flex items-center gap-1.5 font-bold text-xs">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
-              <span>Important Security Notice</span>
-            </div>
-            <p className="text-[11px] leading-relaxed text-amber-900/80 dark:text-amber-200/80">
-              Only the owner can edit settings or transfer ownership. Once transferred, you will become a regular participant with read-only view access.
+          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-start gap-2">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" />
+            <p className="text-[11px] leading-snug text-amber-900/85 dark:text-amber-200/85">
+              Once transferred, your access becomes read-only.
             </p>
           </div>
 
           {/* User Search Input */}
           <div className="space-y-1.5">
-            <Label htmlFor="search-user" className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-              <Search className="w-3.5 h-3.5 text-primary" /> Find User by Email or Name
+            <Label htmlFor="search-user" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+              <Search className="w-3 h-3 text-primary" /> Find User
             </Label>
             <div className="relative">
               <Input
                 id="search-user"
-                placeholder="Type at least 2 characters (e.g. alex@gmail.com)"
+                placeholder="Search name or email..."
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   if (error) setError('');
                 }}
-                className="h-10 pl-8 bg-foreground/[0.03] border-border focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-xs"
-                autoFocus
+                className="h-9 pl-8 bg-foreground/[0.03] border-border focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-[13px]"
               />
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
             </div>
@@ -267,7 +260,7 @@ export function TransferOwnershipModal({
                 className="mt-0.5 rounded border-border text-primary focus:ring-primary w-4 h-4"
               />
               <span className="text-[11px] text-muted-foreground select-none leading-tight">
-                I understand that I am permanently transferring ownership of this {targetType} and will no longer have admin rights.
+                I understand ownership transfers permanently.
               </span>
             </label>
           )}
@@ -290,9 +283,9 @@ export function TransferOwnershipModal({
             type="button"
             onClick={handleTransfer}
             disabled={!selectedUser || !confirmed || isSubmitting}
-            className="gap-1.5 text-xs font-bold rounded-xl h-9 px-4 bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
+            className="gap-1.5 text-xs font-bold rounded-xl h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
           >
-            <span>{isSubmitting ? 'Transferring...' : 'Confirm Transfer'}</span>
+            <span>{isSubmitting ? 'Transferring...' : 'Transfer'}</span>
             <UserCheck className="w-3.5 h-3.5" />
           </Button>
         </DialogFooter>

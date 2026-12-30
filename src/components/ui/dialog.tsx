@@ -19,7 +19,7 @@ const DialogOverlay = React.forwardRef<
     <DialogPrimitive.Overlay
         ref={ref}
         className={cn(
-            "fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            "fixed inset-0 z-[100] bg-black/55 backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
             className
         )}
         {...props}
@@ -32,7 +32,7 @@ const DialogContent = React.forwardRef<
     React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
         showClose?: boolean
     }
->(({ className, children, showClose = false, style, ...props }, ref) => (
+>(({ className, children, showClose = true, style, ...props }, ref) => (
     <DialogPortal>
         <DialogOverlay />
         <DialogPrimitive.Content
@@ -40,18 +40,20 @@ const DialogContent = React.forwardRef<
             style={{
                 top: "var(--dialog-center-y, calc(50% + (env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 2))",
                 maxHeight: "var(--dialog-max-height, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px))",
-                transition: "top 0.22s cubic-bezier(0.16, 1, 0.3, 1), max-height 0.22s cubic-bezier(0.16, 1, 0.3, 1)",
                 ...style,
             }}
             className={cn(
-                "fixed left-1/2 z-[100] grid w-[calc(100vw-24px)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-2xl overflow-y-auto overflow-x-hidden box-border duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]",
+                "fixed left-1/2 z-[100] flex flex-col w-[calc(100vw-24px)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl sm:rounded-3xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-2xl overflow-y-auto overflow-x-hidden box-border duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.98]",
                 className
             )}
             {...props}
         >
             {children}
             {showClose && (
-                <DialogPrimitive.Close className="absolute right-3.5 top-3.5 sm:right-5 sm:top-5 rounded-full p-1.5 text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground touch-manipulation active:scale-95 z-20">
+                <DialogPrimitive.Close
+                    data-dialog-close="true"
+                    className="absolute right-3 top-3 sm:right-4 sm:top-4 h-8 w-8 flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground touch-manipulation active:scale-95 z-20 cursor-pointer"
+                >
                     <X className="h-4 w-4" />
                     <span className="sr-only">Close</span>
                 </DialogPrimitive.Close>

@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  FolderPlus,
   Tag,
   AlignLeft,
   ArrowRight,
@@ -82,45 +81,37 @@ export function CreateGroupModal({ open, onOpenChange, onCreated }: CreateGroupM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showClose={false} className="w-[calc(100vw-24px)] sm:w-full max-w-md max-h-[88vh] max-h-[88dvh] flex flex-col p-4 sm:p-5 text-foreground shadow-2xl overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 bg-card">
-        <DialogHeader className="pb-3 border-b border-border/60 shrink-0 text-left">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <FolderPlus className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <DialogTitle className="text-base font-bold tracking-tight">
-                Create Bill Group
-              </DialogTitle>
-              <DialogDescription className="text-[11px] text-muted-foreground truncate">
-                Track shared events, trips, or household expenses
-              </DialogDescription>
-            </div>
-          </div>
+      <DialogContent showClose={true} className="w-[calc(100vw-24px)] sm:w-full max-w-md max-h-[88dvh] flex flex-col p-4 sm:p-5 text-foreground shadow-2xl overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 bg-card">
+        <DialogHeader className="pb-2.5 pr-8 border-b border-border/60 shrink-0 text-left space-y-0.5">
+          <DialogTitle className="text-base font-bold tracking-tight">
+            Create Bill Group
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Bundle related bills
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto overscroll-contain space-y-3.5 py-3.5 pr-0.5">
+          <div className="flex-1 overflow-y-auto overscroll-contain space-y-3 py-3 pr-0.5">
             {/* Quick Inspiration Chips */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="group-name" className="text-[11px] font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                <Label htmlFor="group-name" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                   <Tag className="w-3 h-3 text-primary" /> Group Name <span className="text-destructive">*</span>
                 </Label>
-                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                <span className="text-[11px] text-muted-foreground/80 flex items-center gap-1">
                   <Sparkles className="w-2.5 h-2.5 text-primary" /> Suggestions
                 </span>
               </div>
               <Input
                 id="group-name"
-                placeholder="e.g. Da Nang Trip, Roommates Q4..."
+                placeholder="Da Nang Trip"
                 value={name}
-                autoFocus
                 onChange={(e) => {
                   setName(e.target.value);
                   if (error) setError('');
                 }}
-                className="h-9 bg-background/60 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-semibold text-xs"
+                className="h-9 px-3 bg-background/60 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-semibold text-[13px]"
               />
               {error && (
                 <p className="text-[11px] font-bold text-destructive pl-1">{error}</p>
@@ -154,35 +145,35 @@ export function CreateGroupModal({ open, onOpenChange, onCreated }: CreateGroupM
 
             {/* Description */}
             <div className="space-y-1">
-              <Label htmlFor="group-desc" className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <AlignLeft className="w-3 h-3" /> Description <span className="font-normal text-[10px] opacity-70">(Opt)</span>
+              <Label htmlFor="group-desc" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <AlignLeft className="w-3 h-3" /> Description <span className="font-normal text-[11px] opacity-70">(optional)</span>
               </Label>
               <Input
                 id="group-desc"
-                placeholder="e.g. Hotel & restaurants"
+                placeholder="Short note"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="h-10 bg-background/60 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-xs"
+                className="h-9 px-3 bg-background/60 border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-[13px]"
               />
             </div>
 
             {/* Currency */}
             <div className="space-y-1">
-              <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                 <Coins className="w-3 h-3 text-primary" /> Group Currency
               </Label>
               <CurrencyDropdown
                 value={currency}
                 onChange={(c) => setCurrency(c)}
                 variant="default"
-                className="h-10 w-full"
+                className="h-9 w-full"
               />
             </div>
 
             {/* Visibility Selector */}
             <div className="space-y-1">
-              <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Globe className="w-3 h-3 text-primary" /> Group Visibility &amp; Access
+              <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <Globe className="w-3 h-3 text-primary" /> Access
               </Label>
               <div className="grid grid-cols-2 gap-2 pt-0.5">
                 <button
@@ -200,7 +191,7 @@ export function CreateGroupModal({ open, onOpenChange, onCreated }: CreateGroupM
                     <span>Public Link</span>
                   </div>
                   <span className="text-[10px] text-muted-foreground mt-0.5 leading-tight">
-                    Anyone with link can view group &amp; bills
+                    View-only via link
                   </span>
                 </button>
 
@@ -219,7 +210,7 @@ export function CreateGroupModal({ open, onOpenChange, onCreated }: CreateGroupM
                     <span>Members Only</span>
                   </div>
                   <span className="text-[10px] text-muted-foreground mt-0.5 leading-tight">
-                    Only registered participants can access
+                    Invited members only
                   </span>
                 </button>
               </div>

@@ -61,8 +61,8 @@ export function DeleteConfirmationModal({
   };
 
   const defaultDescription = itemName
-    ? `Are you sure you want to delete "${itemName}"? This action cannot be undone.`
-    : `Are you sure you want to delete this ${itemType || 'item'}? This action cannot be undone.`;
+    ? `Delete "${itemName}"? This cannot be undone.`
+    : `Delete this ${itemType || 'item'}? This cannot be undone.`;
 
   return (
     <AlertDialog
@@ -73,15 +73,17 @@ export function DeleteConfirmationModal({
         }
       }}
     >
-      <AlertDialogContent className="max-w-md p-5 rounded-2xl sm:rounded-3xl bg-card border-border shadow-2xl">
-        <AlertDialogHeader className="space-y-1.5 text-left">
-          <div className="w-10 h-10 rounded-2xl bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center mb-1">
-            <Trash2 className="w-5 h-5" />
+      <AlertDialogContent className="max-w-md p-5 rounded-2xl sm:rounded-3xl bg-card border-border shadow-2xl gap-4">
+        <AlertDialogHeader className="space-y-2 text-left">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center shrink-0">
+              <Trash2 className="w-4 h-4" />
+            </div>
+            <AlertDialogTitle className="text-base font-bold tracking-tight text-foreground">
+              {title}
+            </AlertDialogTitle>
           </div>
-          <AlertDialogTitle className="text-base sm:text-lg font-black tracking-tight text-foreground">
-            {title}
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+          <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed">
             {description || defaultDescription}
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -93,10 +95,10 @@ export function DeleteConfirmationModal({
           </div>
         )}
 
-        <AlertDialogFooter className="pt-2 gap-2 flex-row justify-end sm:space-x-2">
+        <AlertDialogFooter className="pt-2 border-t border-border/50 gap-2 flex-row justify-end sm:space-x-2">
           <AlertDialogCancel
             disabled={isPending}
-            className="rounded-xl font-bold text-xs mt-0 border-border"
+            className="h-9 px-3 rounded-xl font-semibold text-xs mt-0 border-border"
           >
             {cancelText}
           </AlertDialogCancel>
@@ -104,7 +106,7 @@ export function DeleteConfirmationModal({
             onClick={handleConfirm}
             disabled={isPending}
             className={cn(
-              "rounded-xl font-bold text-xs gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm"
+              "h-9 px-4 rounded-xl font-bold text-xs gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm"
             )}
           >
             {isPending ? (

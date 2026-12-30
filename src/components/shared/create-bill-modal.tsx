@@ -15,7 +15,6 @@ import {
   Tag,
   MapPin,
   ArrowRight,
-  ReceiptText,
   Coins,
   Folder,
   Users,
@@ -175,47 +174,39 @@ export function CreateBillModal({ open, onOpenChange, onSubmit, defaultGroupId, 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showClose={false} className="w-[min(calc(100vw-20px),460px)] max-h-[90vh] max-h-[90dvh] flex flex-col p-4 sm:p-6 text-foreground shadow-2xl overflow-hidden rounded-3xl border border-border/80 bg-card">
-        {/* Mobile Header with Touch-Friendly Dismiss */}
-        <DialogHeader className="pb-3 border-b border-border/60 shrink-0 text-left">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-xs">
-              <ReceiptText className="w-5 h-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <DialogTitle className="text-base sm:text-lg font-bold tracking-tight">
-                Create New Bill
-              </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground truncate">
-                Set up details, currency &amp; participants
-              </DialogDescription>
-            </div>
-          </div>
+      <DialogContent showClose={true} className="w-[min(calc(100vw-20px),440px)] max-h-[88dvh] flex flex-col p-4 sm:p-5 text-foreground shadow-2xl overflow-hidden rounded-3xl border border-border/80 bg-card">
+        {/* Clean Header */}
+        <DialogHeader className="pb-2.5 pr-8 border-b border-border/60 shrink-0 text-left space-y-0.5">
+          <DialogTitle className="text-base font-bold tracking-tight">
+            Create New Bill
+          </DialogTitle>
+          <DialogDescription className="text-xs text-muted-foreground">
+            Bill name, currency &amp; host
+          </DialogDescription>
         </DialogHeader>
 
-        {/* Mobile-First Form Flow (Single-column layout with comfortable touch targets) */}
+        {/* Mobile-First Form Flow */}
         <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="flex-1 overflow-y-auto overscroll-contain space-y-4 py-4 pr-1">
+          <div className="flex-1 overflow-y-auto overscroll-contain space-y-3 py-3 pr-1">
             {/* Bill Name + Quick Presets */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="bill-name" className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-primary" /> Bill Name <span className="text-destructive">*</span>
+                <Label htmlFor="bill-name" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                  <Tag className="w-3 h-3 text-primary" /> Bill Name <span className="text-destructive">*</span>
                 </Label>
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1 font-medium">
+                <span className="text-[11px] text-muted-foreground/80 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-primary" /> Quick pick
                 </span>
               </div>
               <Input
                 id="bill-name"
-                placeholder="e.g. Friday BBQ, Team Lunch..."
+                placeholder="Friday BBQ"
                 value={name}
-                autoFocus
                 onChange={(e) => {
                   setName(e.target.value);
                   if (error) setError('');
                 }}
-                className="h-11 px-3.5 bg-foreground/[0.03] border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-semibold text-sm"
+                className="h-9 px-3 bg-foreground/[0.03] border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-semibold text-[13px]"
               />
               {error && (
                 <p className="text-xs font-bold text-destructive pl-1">{error}</p>
@@ -248,45 +239,45 @@ export function CreateBillModal({ open, onOpenChange, onSubmit, defaultGroupId, 
               </div>
             </div>
 
-            {/* Currency Selector (Full-Width for comfortable flag & symbol display) */}
+            {/* Currency Selector */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Coins className="w-3.5 h-3.5 text-primary" /> Currency
+              <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <Coins className="w-3 h-3 text-primary" /> Currency
               </Label>
               <CurrencyDropdown
                 value={currency}
                 onChange={(c) => setCurrency(c)}
                 variant="default"
-                className="h-11"
+                className="h-9"
               />
             </div>
 
             {/* Location (Full Width) */}
             <div className="space-y-1.5">
-              <Label htmlFor="bill-location" className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5" /> Venue / Location <span className="font-normal text-[11px] opacity-70">(Optional)</span>
+              <Label htmlFor="bill-location" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <MapPin className="w-3 h-3" /> Venue <span className="font-normal text-[11px] opacity-70">(optional)</span>
               </Label>
               <Input
                 id="bill-location"
-                placeholder="e.g. Gyu-Kaku, District 1"
+                placeholder="District 1"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="h-11 px-3.5 bg-foreground/[0.03] border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-xs sm:text-sm"
+                className="h-9 px-3 bg-foreground/[0.03] border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-[13px]"
               />
             </div>
 
             {/* Group Assignment (Full Width) */}
             <div className="space-y-1.5">
-              <Label htmlFor="bill-group" className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Folder className="w-3.5 h-3.5 text-primary" /> Link to Group <span className="font-normal text-[11px] opacity-70">(Optional)</span>
+              <Label htmlFor="bill-group" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <Folder className="w-3 h-3 text-primary" /> Group <span className="font-normal text-[11px] opacity-70">(optional)</span>
               </Label>
               <Select value={groupId} onValueChange={setGroupId}>
-                <SelectTrigger id="bill-group" className="h-11 px-3.5 bg-foreground/[0.03] border-border/80 rounded-xl font-medium text-xs sm:text-sm">
-                  <SelectValue placeholder="Standalone Bill (No Group)" />
+                <SelectTrigger id="bill-group" className="h-9 px-3 bg-foreground/[0.03] border-border/80 rounded-xl font-medium text-[13px]">
+                  <SelectValue placeholder="No group" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl max-h-56">
                   <SelectItem value="none" className="text-xs font-medium py-2">
-                    Standalone Bill (No Group)
+                    No group
                   </SelectItem>
                   {groups.map((g) => (
                     <SelectItem key={g.id} value={g.id} className="text-xs font-medium py-2">
@@ -302,13 +293,13 @@ export function CreateBillModal({ open, onOpenChange, onSubmit, defaultGroupId, 
 
             {/* Host / Primary Payer (Full Width) */}
             <div className="space-y-1.5" ref={hostCmdRef}>
-              <Label htmlFor="bill-host" className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Crown className="w-3.5 h-3.5 text-amber-500" /> Host / Primary Payer <span className="font-normal text-[11px] opacity-70">(Optional)</span>
+              <Label htmlFor="bill-host" className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <Crown className="w-3 h-3 text-amber-500" /> Host <span className="font-normal text-[11px] opacity-70">(optional)</span>
               </Label>
               <div className="relative">
                 <Input
                   id="bill-host"
-                  placeholder={isGroupLinked ? "Pick member or type custom..." : "Default: You (Me)"}
+                  placeholder={isGroupLinked ? "Host name" : "You"}
                   value={hostName}
                   autoComplete="off"
                   onFocus={() => {
@@ -332,7 +323,7 @@ export function CreateBillModal({ open, onOpenChange, onSubmit, defaultGroupId, 
                     }
                   }}
                   className={cn(
-                    "h-11 px-3.5 bg-foreground/[0.03] border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-xs sm:text-sm",
+                    "h-9 px-3 bg-foreground/[0.03] border-border/80 focus-visible:ring-1 focus-visible:ring-primary/40 rounded-xl font-medium text-[13px]",
                     isGroupLinked && "pr-8"
                   )}
                 />
@@ -468,22 +459,22 @@ export function CreateBillModal({ open, onOpenChange, onSubmit, defaultGroupId, 
           </div>
 
           {/* Sticky Touch-Friendly Footer */}
-          <DialogFooter className="pt-3 border-t border-border/60 shrink-0 gap-2 flex-col sm:flex-row justify-end">
+          <DialogFooter className="pt-2.5 border-t border-border/60 shrink-0 gap-2 flex-row justify-end">
             <Button
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="rounded-xl font-semibold h-10 text-xs w-full sm:w-auto touch-manipulation active:scale-95 order-2 sm:order-1"
+              className="rounded-xl font-semibold h-9 text-xs px-3 touch-manipulation active:scale-95"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={!name.trim()}
-              className="rounded-xl font-bold gap-2 px-5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-md h-11 text-xs sm:text-sm w-full sm:w-auto touch-manipulation active:scale-95 order-1 sm:order-2"
+              className="rounded-xl font-bold gap-1.5 px-4 bg-primary text-primary-foreground hover:bg-primary/90 shadow-md h-9 text-xs touch-manipulation active:scale-95"
             >
-              <span>Continue to Bill</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Create Bill</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </DialogFooter>
         </form>
