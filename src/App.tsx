@@ -173,7 +173,7 @@ function App({ initialUiVersion }: { initialUiVersion?: UiVersion } = {}) {
       } else if (viewData || editData) {
         const state = deserializeState(viewData || editData || '');
         if (state) {
-          loadState(state, !!viewData);
+          loadState(state, true);
         }
       }
     }

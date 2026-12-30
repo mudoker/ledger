@@ -46,26 +46,24 @@ export function deserializeState(encoded: string): any {
  * Generates a sharable link for the current state.
  * Shared links are read-only and do not require login to view.
  */
-export function generateShareUrl(state: any, readOnly: boolean = true): string {
+export function generateShareUrl(state: any, _readOnly: boolean = true): string {
     const origin = typeof window !== 'undefined'
         ? window.location.origin
         : (process.env.NEXT_PUBLIC_APP_URL || 'https://ledger.mudoker.com');
     const url = new URL(origin);
 
-    // Prefer database ID for sharing
+    // Prefer database ID for sharing (always strictly read-only)
     if (state.currentBillId) {
         url.searchParams.set('id', state.currentBillId);
-        if (readOnly) {
-            url.searchParams.set('share', '1');
-        }
+        url.searchParams.set('share', '1');
         if (state.shareToken) {
             url.searchParams.set('token', state.shareToken);
         }
         return url.toString();
     }
 
-    // Fallback to serialized state (offline support)
+    // Fallback to serialized state (offline support, always strictly read-only)
     const serialized = serializeState(state);
-    url.searchParams.set(readOnly ? 'v' : 'e', serialized);
+    url.searchParams.set('v', serialized);
     return url.toString();
 }

@@ -26,32 +26,34 @@ export function DisableSharingModal({
 }: DisableSharingModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-5 rounded-2xl sm:rounded-3xl bg-card border-border shadow-2xl">
-        <DialogHeader className="space-y-1.5 text-left">
-          <div className="w-10 h-10 rounded-2xl bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center mb-1">
-            <Trash2 className="w-5 h-5" />
+      <DialogContent showClose={true} className="max-w-md p-5 rounded-2xl sm:rounded-3xl bg-card border-border shadow-2xl gap-4">
+        <DialogHeader className="space-y-2 pr-8 text-left">
+          <div className="w-9 h-9 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center">
+            <Trash2 className="w-4 h-4" />
           </div>
-          <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-foreground">
-            Disable Cloud Sharing?
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-            This will delete the cloud copy and revoke access for all shared links.
-          </DialogDescription>
+          <div>
+            <DialogTitle className="text-base font-bold tracking-tight text-foreground">
+              Revoke Share Link?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+              Deletes the cloud copy and revokes shared links.
+            </DialogDescription>
+          </div>
         </DialogHeader>
 
-        <div className="flex items-center gap-2 py-1 px-1 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-          <span>Your local bill and items remain safely saved on this device.</span>
+          <span>Your local bill stays on this device.</span>
         </div>
 
-        <DialogFooter className="pt-2 gap-2 flex-row justify-end">
+        <DialogFooter className="pt-2 border-t border-border/50 gap-2 flex-row justify-end">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             disabled={isRevoking}
             onClick={() => onOpenChange(false)}
-            className="rounded-xl font-bold text-xs"
+            className="rounded-xl font-semibold text-xs h-9 px-3"
           >
             Cancel
           </Button>
@@ -61,10 +63,10 @@ export function DisableSharingModal({
             size="sm"
             disabled={isRevoking}
             onClick={onConfirm}
-            className="rounded-xl font-bold text-xs gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm"
+            className="rounded-xl font-bold text-xs gap-1.5 h-9 px-4 bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm"
           >
             <Lock className="w-3.5 h-3.5" />
-            <span>{isRevoking ? 'Revoking...' : 'Disable Sharing'}</span>
+            <span>{isRevoking ? 'Revoking...' : 'Revoke Link'}</span>
           </Button>
         </DialogFooter>
       </DialogContent>

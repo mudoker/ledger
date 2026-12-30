@@ -10,7 +10,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { CloudUpload, ShieldCheck, Users, Globe, Check } from 'lucide-react';
+import { CloudUpload, ShieldCheck, Users, Globe, Check, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { BillVisibility } from '@/lib/local-db/types';
 
@@ -27,12 +27,12 @@ export function EnableSharingModal({
   onConfirm,
   participantCount = 0,
 }: EnableSharingModalProps) {
-  const [selectedVisibility, setSelectedVisibility] = useState<BillVisibility>('restricted');
+  const [selectedVisibility, setSelectedVisibility] = useState<BillVisibility>('public');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleOpenChange = (val: boolean) => {
     if (!val) {
-      setSelectedVisibility('restricted');
+      setSelectedVisibility('public');
     }
     onOpenChange(val);
   };
@@ -49,85 +49,89 @@ export function EnableSharingModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md p-5 rounded-2xl sm:rounded-3xl bg-card border-border shadow-2xl">
-        <DialogHeader className="space-y-1.5 text-left">
-          <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mb-1">
-            <CloudUpload className="w-5 h-5" />
+      <DialogContent showClose={true} className="max-w-md p-5 rounded-2xl sm:rounded-3xl bg-card border-border shadow-2xl gap-4">
+        <DialogHeader className="space-y-2 pr-8 text-left">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+              <CloudUpload className="w-4 h-4" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+              <Eye className="w-3 h-3" /> Read-only
+            </span>
           </div>
-          <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-foreground">
-            Enable Cloud Sharing
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-            Upload to cloud to generate a shareable link.
-          </DialogDescription>
+          <div>
+            <DialogTitle className="text-base font-bold tracking-tight text-foreground">
+              Share Bill
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground mt-0.5">
+              Create a read-only link for this bill.
+            </DialogDescription>
+          </div>
         </DialogHeader>
 
         {/* Visibility Options */}
-        <div className="space-y-2 py-1">
-          {/* Option: Restricted */}
-          <button
-            type="button"
-            onClick={() => setSelectedVisibility('restricted')}
-            className={cn(
-              'w-full p-3 rounded-2xl border text-left transition-all flex items-start gap-3',
-              selectedVisibility === 'restricted'
-                ? 'bg-primary/10 border-primary/50 shadow-sm ring-1 ring-primary/30'
-                : 'bg-card border-border/70 hover:bg-muted/40'
-            )}
-          >
-            <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
-              <Users className="w-4 h-4" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-foreground">Participants Only</span>
-                {selectedVisibility === 'restricted' && <Check className="w-4 h-4 text-primary" />}
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-                Only people on this bill can view ({participantCount} participant{participantCount === 1 ? '' : 's'}).
-              </p>
-            </div>
-          </button>
-
-          {/* Option: Public Link */}
+        <div className="space-y-2">
           <button
             type="button"
             onClick={() => setSelectedVisibility('public')}
             className={cn(
-              'w-full p-3 rounded-2xl border text-left transition-all flex items-start gap-3',
+              'w-full p-3 rounded-2xl border text-left transition-colors flex items-start gap-3 cursor-pointer',
               selectedVisibility === 'public'
-                ? 'bg-primary/10 border-primary/50 shadow-sm ring-1 ring-primary/30'
-                : 'bg-card border-border/70 hover:bg-muted/40'
+                ? 'bg-primary/10 border-primary/40 ring-1 ring-primary/25'
+                : 'bg-muted/20 border-border/70 hover:bg-muted/40'
             )}
           >
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-500 shrink-0 mt-0.5">
+            <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
               <Globe className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-foreground">Public Link</span>
-                {selectedVisibility === 'public' && <Check className="w-4 h-4 text-primary" />}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-foreground">Anyone with link</span>
+                {selectedVisibility === 'public' && <Check className="w-4 h-4 text-primary shrink-0" />}
               </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
-                Anyone with the link can view (read-only).
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                View-only access via link.
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSelectedVisibility('restricted')}
+            className={cn(
+              'w-full p-3 rounded-2xl border text-left transition-colors flex items-start gap-3 cursor-pointer',
+              selectedVisibility === 'restricted'
+                ? 'bg-primary/10 border-primary/40 ring-1 ring-primary/25'
+                : 'bg-muted/20 border-border/70 hover:bg-muted/40'
+            )}
+          >
+            <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0">
+              <Users className="w-4 h-4" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-foreground">Participants only</span>
+                {selectedVisibility === 'restricted' && <Check className="w-4 h-4 text-primary shrink-0" />}
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                View-only for listed members ({participantCount}).
               </p>
             </div>
           </button>
         </div>
 
-        {/* Subtle Privacy Reassurance */}
         <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
           <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span>Local copy stays safe. You can revoke access anytime.</span>
+          <span>Link holders can only view — editing stays owner-only.</span>
         </div>
 
-        <DialogFooter className="pt-2 gap-2 flex-row justify-end">
+        <DialogFooter className="pt-2 border-t border-border/50 gap-2 flex-row justify-end">
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => handleOpenChange(false)}
-            className="rounded-xl font-bold text-xs"
+            className="rounded-xl font-semibold text-xs h-9 px-3"
           >
             Cancel
           </Button>
@@ -136,9 +140,9 @@ export function EnableSharingModal({
             size="sm"
             disabled={isSubmitting}
             onClick={handleFinalConfirm}
-            className="rounded-xl font-bold text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+            className="rounded-xl font-bold text-xs h-9 px-4 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
           >
-            <span>{isSubmitting ? 'Uploading...' : 'Confirm & Share'}</span>
+            {isSubmitting ? 'Creating...' : 'Create Link'}
           </Button>
         </DialogFooter>
       </DialogContent>
