@@ -56,7 +56,7 @@ export function SettingsPageLayout({
 }: SettingsPageLayoutProps) {
   return (
     <Card className={cn(
-      "w-full h-full flex flex-col min-h-0 border-0 md:border md:border-border/50 bg-transparent md:bg-card/30 overflow-hidden shadow-none rounded-none md:rounded-2xl",
+      "v2-pane-transparent w-full h-full flex flex-col min-h-0 border-0 md:border md:border-border/40 bg-transparent md:bg-card/30 overflow-hidden shadow-none rounded-none md:rounded-2xl",
       className
     )}>
       {/* Header */}

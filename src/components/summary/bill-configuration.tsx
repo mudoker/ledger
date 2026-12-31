@@ -192,8 +192,8 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
                     roleBadgeText: isReadOnly ? 'Viewer' : 'Owner',
                     adminTitle: isReadOnly ? 'Read-Only Access' : 'Bill Administration',
                     adminDescription: isReadOnly
-                        ? 'Only the bill owner can modify settings or delete this bill.'
-                        : 'Transfer ownership to another member or permanently delete this bill.',
+                        ? 'Owner-only settings.'
+                        : 'Transfer ownership or delete this bill.',
                     onTransferClick: (!isReadOnly && currentBillId) ? () => setIsTransferModalOpen(true) : undefined,
                     onDeleteClick: (!isReadOnly && currentBillId) ? () => setIsDeleteModalOpen(true) : undefined,
                     transferButtonText: 'Transfer',
@@ -208,7 +208,7 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
                                         <Tag className="w-3 h-3 text-primary" /> Bill Name
                                     </Label>
                                     <Input
-                                        placeholder="e.g. Lunch at KFC"
+                                        placeholder="Bill name"
                                         value={billName}
                                         disabled={isReadOnly}
                                         onChange={(e) => setBillName(e.target.value)}
@@ -221,7 +221,7 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
                                         <MapPin className="w-3 h-3" /> Venue / Location
                                     </Label>
                                     <Input
-                                        placeholder="Optional location"
+                                        placeholder="Location"
                                         value={location}
                                         disabled={isReadOnly}
                                         onChange={(e) => setLocation(e.target.value)}
