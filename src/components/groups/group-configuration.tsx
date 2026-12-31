@@ -29,6 +29,7 @@ import {
   CreditCard,
   User,
   CloudUpload,
+  SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CurrencyDropdown } from "@/components/shared/currency-dropdown";
@@ -77,7 +78,6 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
 
   const [copiedNoteId, setCopiedNoteId] = useState<string | null>(null);
 
-  // Sync state if group prop updates from outside
   useEffect(() => {
     setName(group.name);
     setDescription(group.description || '');
@@ -85,7 +85,6 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
     setVisibility(group.visibility || 'public');
   }, [group.id, group.name, group.description, group.currency, group.visibility]);
 
-  // Debounced auto-save for core group settings (owner only)
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) {
@@ -95,7 +94,6 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
 
     if (!group.is_owner) return;
 
-    // Check if anything actually changed
     const hasChanged =
       name !== group.name ||
       description !== (group.description || '') ||
@@ -126,15 +124,14 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
     return () => clearTimeout(timer);
   }, [name, description, currency, visibility, group.is_owner, group.id, group.name, group.description, group.currency, group.visibility, updateGroup]);
 
-  // Handle QR upload submit
   const handleUploadQrSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!newQrImage) {
-      setUploadError('Please choose or upload a QR code image');
+      setUploadError('Please choose a QR image');
       return;
     }
     if (!newPayerName.trim()) {
-      setUploadError('Please select or enter the payer name');
+      setUploadError('Please select a payer');
       return;
     }
 
@@ -148,7 +145,6 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
         note: newQrNote.trim() || null,
       });
 
-      // Reset form and close
       setNewQrImage('');
       setNewPayerName('');
       setNewPayerId(null);
@@ -156,7 +152,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
       setIsUploadQrModalOpen(false);
       await fetchGroup(group.id);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to upload QR code';
+      const msg = err instanceof Error ? err.message : 'Failed to upload QR';
       setUploadError(msg);
     } finally {
       setIsUploadingQr(false);
@@ -185,11 +181,9 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
   };
 
   const paymentQrs: GroupPaymentQr[] = group.payment_qrs || [];
-  const participants = group.participants || [];
-
+  const participants = useMemo(() => group.participants || [], [group.participants]);
   const authUser = useAuthStore((s) => s.user);
 
-  // Identify "Me" participant if matching authUser or group owner
   const myParticipant = useMemo(() => {
     if (authUser) {
       const match = participants.find(
@@ -209,12 +203,10 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
     return null;
   }, [authUser, participants, group.is_owner, group.owner_name]);
 
-  // Compute top quick candidates (strictly limited to max 3-4 suggestions total)
   const quickCandidates = useMemo<Array<{ id: string; name: string; isMe: boolean }>>(() => {
     const list: Array<{ id: string; name: string; isMe: boolean }> = [];
     const addedNames = new Set<string>();
 
-    // 1. "Me" candidate first
     if (myParticipant) {
       list.push({ id: myParticipant.id, name: myParticipant.name, isMe: true });
       addedNames.add(myParticipant.name.trim().toLowerCase());
@@ -226,7 +218,6 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
       addedNames.add(group.owner_name.trim().toLowerCase());
     }
 
-    // 2. Add top other participants (limit to max 3-4 total so it never clutters)
     for (const p of participants) {
       if (list.length >= 4) break;
       const lower = p.name.trim().toLowerCase();
@@ -243,14 +234,14 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
     <>
       <SettingsPageLayout
         title="Group Settings"
-        subtitle="Details, currency, access & payment QR codes"
+        subtitle="Details, access & payment QRs."
         saving={saving}
         saved={saved}
         isLocal={isLocal}
         admin={{
           isReadOnly: !group.is_owner,
           roleBadgeText: group.is_owner ? 'Owner' : 'Participant',
-          adminTitle: group.is_owner ? 'Group Administration' : 'Group Access',
+          adminTitle: group.is_owner ? 'Ownership' : 'Group Access',
           adminDescription: group.is_owner
             ? 'Transfer ownership or delete this group.'
             : `Managed by ${group.owner_name || 'owner'}. Read-only.`,
@@ -260,325 +251,303 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
           deleteButtonText: 'Delete Group',
         }}
       >
-        {/* Section 1: General Group Info (Card) */}
-        <div className="p-3.5 sm:p-4 rounded-2xl border border-border/70 bg-card/60 space-y-3.5 shadow-2xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <Tag className="w-3 h-3 text-primary" /> Group Info
-                </span>
-                {!group.is_owner && (
-                  <span className="text-[10px] font-semibold text-muted-foreground/80 px-2 py-0.5 rounded-md bg-muted/40">
-                    Read-only (Owner only)
-                  </span>
-                )}
-              </div>
+        {/* Section 1: General */}
+        <section className="space-y-2">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-primary shrink-0" />
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                General
+              </h3>
+            </div>
+            {!group.is_owner && (
+              <span className="text-[10px] font-semibold text-muted-foreground px-2 py-0.5 rounded-full bg-muted/50 border border-border/50">
+                Owner only
+              </span>
+            )}
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <Label className="text-[11px] font-bold text-foreground">
-                    Group Name <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    placeholder="e.g. Europe Trip 2026"
-                    value={name}
-                    disabled={!group.is_owner}
-                    onChange={(e) => setName(e.target.value)}
-                    className="h-9 bg-background/70 border-border/80 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-semibold text-xs disabled:opacity-60"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <Label className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
-                    <Coins className="w-3 h-3 text-primary" /> Default Currency
-                  </Label>
-                  <CurrencyDropdown
-                    value={currency}
-                    onChange={(curr) => setCurrency(curr)}
-                    variant="default"
-                    className="h-9 bg-background/70"
-                    disabled={!group.is_owner}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
-                  <AlignLeft className="w-3 h-3 text-primary" /> Description / Notes
+          <div className="rounded-[22px] border border-border/60 bg-card p-4 space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                  <Tag className="w-3 h-3 text-primary" /> Group Name <span className="text-destructive">*</span>
                 </Label>
                 <Input
-                  placeholder="Optional trip, event, or shared apartment notes..."
-                  value={description}
+                  placeholder="Da Nang Trip"
+                  value={name}
                   disabled={!group.is_owner}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="h-9 bg-background/70 border-border/80 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-medium text-xs disabled:opacity-60"
+                  onChange={(e) => setName(e.target.value)}
+                  className="h-9 px-3 bg-background/60 border-border/70 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-medium text-[13px] disabled:opacity-60"
                 />
               </div>
 
-              {/* Visibility Switcher */}
-              <div className="pt-2 border-t border-border/40">
-                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block mb-2">
-                  Share &amp; Access Visibility
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                  <Coins className="w-3 h-3 text-primary" /> Currency
                 </Label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    disabled={!group.is_owner}
-                    onClick={() => setVisibility('public')}
-                    className={cn(
-                      "p-3 rounded-xl border text-left transition-all cursor-pointer relative",
-                      visibility === 'public'
-                        ? "border-primary bg-primary/5 ring-1 ring-primary/40 shadow-2xs"
-                        : "border-border/60 bg-background/50 hover:bg-muted/40",
-                      !group.is_owner && "cursor-default opacity-80"
-                    )}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className={cn(
-                        "p-1.5 rounded-lg shrink-0",
-                        visibility === 'public' ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                      )}>
-                        <Globe className="w-3.5 h-3.5" />
-                      </div>
-                      <span className="font-bold text-xs text-foreground">Public Link</span>
-                      {visibility === 'public' && (
-                        <Check className="w-3.5 h-3.5 text-primary ml-auto" />
-                      )}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground leading-normal">
-                      Anyone with the link can view bills and QRs.
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={!group.is_owner}
-                    onClick={() => setVisibility('restricted')}
-                    className={cn(
-                      "p-3 rounded-xl border text-left transition-all cursor-pointer relative",
-                      visibility === 'restricted'
-                        ? "border-primary bg-primary/5 ring-1 ring-primary/40 shadow-2xs"
-                        : "border-border/60 bg-background/50 hover:bg-muted/40",
-                      !group.is_owner && "cursor-default opacity-80"
-                    )}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className={cn(
-                        "p-1.5 rounded-lg shrink-0",
-                        visibility === 'restricted' ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                      )}>
-                        <Lock className="w-3.5 h-3.5" />
-                      </div>
-                      <span className="font-bold text-xs text-foreground">Restricted</span>
-                      {visibility === 'restricted' && (
-                        <Check className="w-3.5 h-3.5 text-primary ml-auto" />
-                      )}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground leading-normal">
-                      Invited group members only.
-                    </p>
-                  </button>
-                </div>
+                <CurrencyDropdown
+                  value={currency}
+                  onChange={(curr) => setCurrency(curr)}
+                  variant="default"
+                  className="h-9 bg-background/60"
+                  disabled={!group.is_owner}
+                />
               </div>
             </div>
 
-            {/* Section 2: Multi-Payer Payment QR Codes Card */}
-            <div className="p-3.5 sm:p-4 rounded-2xl border border-border/70 bg-card/60 space-y-3.5 shadow-2xs">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 shrink-0">
-                      <QrCode className="w-3.5 h-3.5 text-primary" /> Group Payment QRs
-                    </Label>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0">
-                      {paymentQrs.length} {paymentQrs.length === 1 ? 'QR' : 'QRs'}
-                    </span>
-                  </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <AlignLeft className="w-3 h-3 text-primary" /> Description
+              </Label>
+              <Input
+                placeholder="Short note"
+                value={description}
+                disabled={!group.is_owner}
+                onChange={(e) => setDescription(e.target.value)}
+                className="h-9 px-3 bg-background/60 border-border/70 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-medium text-[13px] disabled:opacity-60"
+              />
+            </div>
 
-                  {paymentQrs.length > 0 && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => {
-                        setUploadError('');
-                        setIsUploadQrModalOpen(true);
-                      }}
-                      className="h-7 px-2.5 sm:h-8 sm:px-3 rounded-xl text-xs font-bold gap-1.5 bg-foreground text-background hover:bg-foreground/90 shrink-0 shadow-xs"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Upload QR</span>
-                    </Button>
+            {/* Access Selector */}
+            <div className="pt-3 border-t border-border/50 space-y-2">
+              <Label className="text-xs font-medium text-muted-foreground block">
+                Access
+              </Label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  disabled={!group.is_owner}
+                  onClick={() => setVisibility('public')}
+                  className={cn(
+                    "p-3 rounded-2xl border text-left transition-colors cursor-pointer",
+                    visibility === 'public'
+                      ? "border-primary/45 bg-primary/10 ring-1 ring-primary/25"
+                      : "border-border/60 bg-background/40 hover:bg-muted/40",
+                    !group.is_owner && "cursor-default opacity-80"
                   )}
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Payment QRs for instant member settlement.
-                </p>
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <Globe className={cn("w-3.5 h-3.5 shrink-0", visibility === 'public' ? "text-primary" : "text-muted-foreground")} />
+                      <span>Public Link</span>
+                    </span>
+                    {visibility === 'public' && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-snug">
+                    View-only via link
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!group.is_owner}
+                  onClick={() => setVisibility('restricted')}
+                  className={cn(
+                    "p-3 rounded-2xl border text-left transition-colors cursor-pointer",
+                    visibility === 'restricted'
+                      ? "border-primary/45 bg-primary/10 ring-1 ring-primary/25"
+                      : "border-border/60 bg-background/40 hover:bg-muted/40",
+                    !group.is_owner && "cursor-default opacity-80"
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                      <Lock className={cn("w-3.5 h-3.5 shrink-0", visibility === 'restricted' ? "text-primary" : "text-muted-foreground")} />
+                      <span>Restricted</span>
+                    </span>
+                    {visibility === 'restricted' && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-snug">
+                    Members only
+                  </p>
+                </button>
               </div>
-
-              {/* QR List Grid */}
-              {paymentQrs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-8 text-center space-y-2.5 rounded-xl border border-dashed border-border/70 bg-muted/15 px-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                    <QrCode className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1 max-w-sm">
-                    <p className="text-xs font-bold text-foreground">No payment QR codes uploaded yet</p>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      Add VietQR, bank, or wallet QRs for each payer.
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setUploadError('');
-                      setIsUploadQrModalOpen(true);
-                    }}
-                    className="h-8 rounded-xl text-xs font-bold gap-1.5 mt-1 border-border/80"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-primary" />
-                    <span>Upload First Payment QR</span>
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {paymentQrs.map((qr) => (
-                    <div
-                      key={qr.id}
-                      className="group relative p-3 rounded-xl border border-border/70 bg-background/60 hover:bg-muted/20 transition-all flex items-center gap-3 shadow-2xs"
-                    >
-                      {/* Clickable QR Thumbnail */}
-                      <button
-                        type="button"
-                        onClick={() => setPreviewQr(qr)}
-                        className="relative w-14 h-14 rounded-xl bg-white border border-border p-1 shrink-0 overflow-hidden hover:ring-2 hover:ring-primary transition-all cursor-pointer shadow-2xs group/thumb"
-                        title="Click to view full screen"
-                      >
-                        <img
-                          src={qr.qrUrl}
-                          alt={`${qr.payerName} QR`}
-                          className="w-full h-full object-contain"
-                        />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center transition-opacity">
-                          <Eye className="w-4 h-4 text-white" />
-                        </div>
-                      </button>
-
-                      {/* QR Payer Info */}
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          {group.owner_name && qr.payerName.trim().toLowerCase() === group.owner_name.trim().toLowerCase() ? (
-                            <span title="Group Owner">
-                              <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                            </span>
-                          ) : (
-                            <div className="w-4 h-4 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[9px] font-bold shrink-0">
-                              {qr.payerName[0]?.toUpperCase() || '?'}
-                            </div>
-                          )}
-                          <h4 className="font-bold text-xs text-foreground truncate" title={qr.payerName}>
-                            {qr.payerName}
-                          </h4>
-                        </div>
-
-                        {qr.note ? (
-                          <div className="flex items-center gap-1 text-[11px] text-muted-foreground min-w-0">
-                            <span className="truncate">{qr.note}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyNote(qr.id, qr.note!)}
-                              className="text-muted-foreground hover:text-foreground shrink-0 p-0.5 rounded hover:bg-muted"
-                              title="Copy details"
-                            >
-                              {copiedNoteId === qr.id ? (
-                                <Check className="w-3 h-3 text-primary" />
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
-                            </button>
-                          </div>
-                        ) : (
-                          <p className="text-[10px] text-muted-foreground/60 italic">No bank note provided</p>
-                        )}
-
-                        <p className="text-[9px] text-muted-foreground/50">
-                          {qr.createdAt ? `Added ${new Date(qr.createdAt).toLocaleDateString()}` : 'Uploaded to group'}
-                        </p>
-                      </div>
-
-                      {/* Action buttons */}
-                      <div className="flex items-center gap-1 shrink-0">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setPreviewQr(qr)}
-                          className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
-                          title="View QR"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setQrToDelete(qr)}
-                          className="h-7 w-7 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                          title="Delete QR"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
+          </div>
+        </section>
+
+        {/* Section 2: Payment QRs */}
+        <section className="space-y-2">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <QrCode className="w-3.5 h-3.5 text-primary shrink-0" />
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Payment QRs
+              </h3>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 shrink-0 tabular-nums">
+                {paymentQrs.length}
+              </span>
+            </div>
+
+            {paymentQrs.length > 0 && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setUploadError('');
+                  setIsUploadQrModalOpen(true);
+                }}
+                className="h-7 px-2.5 rounded-full text-[11px] font-semibold gap-1 bg-primary text-primary-foreground hover:bg-primary/90 shrink-0"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Upload QR</span>
+              </Button>
+            )}
+          </div>
+
+          <div className="rounded-[22px] border border-border/60 bg-card p-3 sm:p-4">
+            {paymentQrs.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-7 text-center space-y-2 px-4">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                  <QrCode className="w-5 h-5" />
+                </div>
+                <div className="space-y-0.5">
+                  <p className="text-sm font-semibold text-foreground">No payment QRs yet</p>
+                  <p className="text-xs text-muted-foreground">
+                    Add VietQR, bank, or wallet QRs.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setUploadError('');
+                    setIsUploadQrModalOpen(true);
+                  }}
+                  className="h-9 px-3.5 rounded-xl text-xs font-semibold gap-1.5 mt-1 border-border/70"
+                >
+                  <Plus className="w-3.5 h-3.5 text-primary" />
+                  <span>Upload QR</span>
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {paymentQrs.map((qr) => (
+                  <div
+                    key={qr.id}
+                    className="group relative p-3 rounded-2xl border border-border/60 bg-background/50 hover:bg-muted/30 transition-colors flex items-center gap-3"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setPreviewQr(qr)}
+                      className="relative w-12 h-12 rounded-xl bg-white border border-border p-1 shrink-0 overflow-hidden hover:ring-2 hover:ring-primary transition-all cursor-pointer group/thumb"
+                      title="View QR"
+                    >
+                      <img
+                        src={qr.qrUrl}
+                        alt={`${qr.payerName} QR`}
+                        className="w-full h-full object-contain"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 flex items-center justify-center transition-opacity">
+                        <Eye className="w-3.5 h-3.5 text-white" />
+                      </div>
+                    </button>
+
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        {group.owner_name && qr.payerName.trim().toLowerCase() === group.owner_name.trim().toLowerCase() ? (
+                          <Crown className="w-3.5 h-3.5 text-primary shrink-0" />
+                        ) : (
+                          <span className="w-4 h-4 rounded-full bg-primary/10 text-primary flex items-center justify-center text-[9px] font-bold shrink-0">
+                            {qr.payerName[0]?.toUpperCase() || '?'}
+                          </span>
+                        )}
+                        <h4 className="font-semibold text-xs text-foreground truncate" title={qr.payerName}>
+                          {qr.payerName}
+                        </h4>
+                      </div>
+
+                      {qr.note ? (
+                        <div className="flex items-center gap-1 text-[11px] text-muted-foreground min-w-0">
+                          <span className="truncate">{qr.note}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyNote(qr.id, qr.note!)}
+                            className="text-muted-foreground hover:text-foreground shrink-0 p-0.5 rounded hover:bg-muted cursor-pointer"
+                            title="Copy details"
+                          >
+                            {copiedNoteId === qr.id ? (
+                              <Check className="w-3 h-3 text-primary" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-muted-foreground">No account note</p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setPreviewQr(qr)}
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                        title="View QR"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => setQrToDelete(qr)}
+                        className="h-8 w-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        title="Delete QR"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
       </SettingsPageLayout>
 
       {/* Upload QR Code Modal */}
       <Dialog open={isUploadQrModalOpen} onOpenChange={setIsUploadQrModalOpen}>
-        <DialogContent className="w-[calc(100vw-24px)] sm:w-full max-w-md max-h-[90vh] flex flex-col p-4 sm:p-5 text-foreground shadow-2xl rounded-2xl sm:rounded-3xl border border-border/80 bg-card overflow-hidden">
-          <DialogHeader className="pb-3 border-b border-border/60 shrink-0 text-left">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <QrCode className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <DialogTitle className="text-base font-bold tracking-tight">
-                  Upload Payment QR
-                </DialogTitle>
-                <DialogDescription className="text-[11px] text-muted-foreground truncate">
-                  Add a payment QR code for a payer in this group
-                </DialogDescription>
-              </div>
-            </div>
+        <DialogContent
+          showClose={true}
+          className="w-[calc(100vw-24px)] sm:w-full max-w-md max-h-[88dvh] flex flex-col p-4 sm:p-5 text-foreground shadow-2xl rounded-2xl sm:rounded-3xl border border-border/80 bg-card overflow-hidden gap-0"
+        >
+          <DialogHeader className="pb-2.5 pr-8 border-b border-border/60 shrink-0 text-left space-y-0.5">
+            <DialogTitle className="text-base font-bold tracking-tight">
+              Upload Payment QR
+            </DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Attach a payment QR to a payer.
+            </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleUploadQrSubmit} className="flex-1 min-h-0 flex flex-col overflow-hidden">
-            <div className="flex-1 overflow-y-auto overscroll-contain space-y-3.5 py-3.5 pr-0.5">
+            <div className="flex-1 overflow-y-auto overscroll-contain space-y-3 py-3 pr-0.5">
               {/* Image Picker */}
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
                   <QrCode className="w-3 h-3 text-primary" /> QR Image <span className="text-destructive">*</span>
                 </Label>
 
                 {newQrImage ? (
-                  <div className="flex items-center gap-3 p-3 rounded-2xl border border-border/70 bg-background/70">
-                    <div className="w-16 h-16 rounded-xl bg-white border border-border p-1 shrink-0 overflow-hidden">
+                  <div className="flex items-center gap-3 p-3 rounded-2xl border border-border/70 bg-background/60">
+                    <div className="w-14 h-14 rounded-xl bg-white border border-border p-1 shrink-0 overflow-hidden">
                       <img src={newQrImage} alt="Uploaded QR" className="w-full h-full object-contain" />
                     </div>
                     <div className="flex-1 min-w-0 space-y-1">
-                      <p className="text-xs font-bold text-foreground">QR Image Loaded</p>
-                      <p className="text-[10px] text-muted-foreground">Ready to attach to payer</p>
+                      <p className="text-xs font-semibold text-foreground">QR ready</p>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         onClick={() => setNewQrImage('')}
-                        className="h-6 px-2 text-[10px] font-semibold text-destructive hover:bg-destructive/10 -ml-1"
+                        className="h-7 px-2 text-[11px] font-semibold text-destructive hover:bg-destructive/10 -ml-2"
                       >
-                        Change Image
+                        Change image
                       </Button>
                     </div>
                   </div>
@@ -595,13 +564,12 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                 )}
               </div>
 
-              {/* Payer Selection via Combobox & Quick Suggestions */}
+              {/* Payer Selection */}
               <div className="space-y-1.5">
-                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <User className="w-3 h-3 text-primary" /> Who is this QR for? <span className="text-destructive">*</span>
+                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                  <User className="w-3 h-3 text-primary" /> Payer <span className="text-destructive">*</span>
                 </Label>
 
-                {/* Quick select chips (strictly limited to max 3-4, clean pills, no repetitive crowns) */}
                 {quickCandidates.length > 0 && (
                   <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                     {quickCandidates.map((c) => {
@@ -615,22 +583,12 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                             setNewPayerId(c.id === 'me' ? null : c.id);
                           }}
                           className={cn(
-                            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap select-none",
+                            "inline-flex items-center gap-1.5 px-2.5 h-7 rounded-full text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none border",
                             isSelected
-                              ? "bg-primary text-primary-foreground shadow-2xs font-bold"
-                              : "bg-muted/50 hover:bg-muted/80 border border-border/70 text-foreground"
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-muted/40 hover:bg-muted/70 border-border/60 text-foreground"
                           )}
                         >
-                          <span
-                            className={cn(
-                              "w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold shrink-0",
-                              isSelected
-                                ? "bg-primary-foreground/20 text-primary-foreground"
-                                : "bg-primary/10 text-primary"
-                            )}
-                          >
-                            {c.isMe ? 'Me' : (c.name[0]?.toUpperCase() || '?')}
-                          </span>
                           <span>{c.isMe ? `Me (${c.name})` : c.name}</span>
                         </button>
                       );
@@ -646,20 +604,20 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                     setNewPayerName(name);
                     setNewPayerId(id);
                   }}
-                  placeholder="Or search / select from all group members..."
+                  placeholder="Search members..."
                 />
               </div>
 
               {/* Bank Note */}
-              <div className="space-y-1">
-                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <CreditCard className="w-3 h-3 text-primary" /> Bank / Account Details (Optional)
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                  <CreditCard className="w-3 h-3 text-primary" /> Account Note <span className="font-normal opacity-70">(optional)</span>
                 </Label>
                 <Input
-                  placeholder="e.g. Vietcombank: 1029384756 or Momo"
+                  placeholder="Vietcombank 1029... or Momo"
                   value={newQrNote}
                   onChange={(e) => setNewQrNote(e.target.value)}
-                  className="h-9 text-xs rounded-xl bg-background/80"
+                  className="h-9 px-3 text-[13px] rounded-xl bg-background/60 border-border/70"
                 />
               </div>
 
@@ -668,13 +626,13 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
               )}
             </div>
 
-            <DialogFooter className="pt-3 border-t border-border/60 shrink-0 grid grid-cols-2 gap-2 w-full sm:flex sm:flex-row sm:justify-end sm:gap-2">
+            <DialogFooter className="pt-2.5 border-t border-border/60 shrink-0 flex-row justify-end gap-2">
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={() => setIsUploadQrModalOpen(false)}
-                className="w-full sm:w-auto h-9 px-4 rounded-xl text-xs font-bold"
+                className="h-9 px-3 rounded-xl text-xs font-semibold"
               >
                 Cancel
               </Button>
@@ -682,34 +640,33 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                 type="submit"
                 size="sm"
                 disabled={!newQrImage || !newPayerName.trim() || isUploadingQr}
-                className="w-full sm:w-auto h-9 px-4 rounded-xl text-xs font-bold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+                className="h-9 px-4 rounded-xl text-xs font-bold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
               >
                 <CloudUpload className="w-3.5 h-3.5" />
-                <span>{isUploadingQr ? 'Saving QR...' : 'Save & Publish QR'}</span>
+                <span>{isUploadingQr ? 'Saving...' : 'Save QR'}</span>
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* QR Preview / Zoom Full-Screen Modal */}
+      {/* QR Preview Modal */}
       {previewQr && (
         <Dialog open={Boolean(previewQr)} onOpenChange={(open) => !open && setPreviewQr(null)}>
-          <DialogContent className="w-[calc(100vw-24px)] sm:w-full max-w-sm p-4 sm:p-6 text-foreground shadow-2xl rounded-3xl border border-border/80 bg-card flex flex-col items-center text-center">
-            <div className="w-full flex items-center justify-between pb-2 mb-2 border-b border-border/40">
-              <div className="flex items-center gap-2 text-left min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                  <QrCode className="w-3.5 h-3.5 text-primary" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-foreground truncate">{previewQr.payerName}</h3>
-                  <p className="text-[10px] text-muted-foreground">Scan to Pay</p>
-                </div>
-              </div>
-            </div>
+          <DialogContent
+            showClose={true}
+            className="w-[calc(100vw-24px)] sm:w-full max-w-sm p-5 text-foreground shadow-2xl rounded-3xl border border-border/80 bg-card flex flex-col items-center text-center gap-4"
+          >
+            <DialogHeader className="w-full pr-8 text-left space-y-0.5 pb-2 border-b border-border/50">
+              <DialogTitle className="text-base font-bold text-foreground truncate">
+                {previewQr.payerName}
+              </DialogTitle>
+              <DialogDescription className="text-xs text-muted-foreground">
+                Scan to pay
+              </DialogDescription>
+            </DialogHeader>
 
-            {/* High-res QR Image with download/copy capability */}
-            <div className="w-64 h-64 sm:w-72 sm:h-72 p-3 bg-white rounded-2xl border border-border shadow-md my-2 flex items-center justify-center overflow-hidden">
+            <div className="w-60 h-60 sm:w-64 sm:h-64 p-3 bg-white rounded-2xl border border-border shadow-sm flex items-center justify-center overflow-hidden">
               <img
                 src={previewQr.qrUrl}
                 alt={`${previewQr.payerName} Payment QR`}
@@ -718,14 +675,14 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
             </div>
 
             {previewQr.note && (
-              <div className="w-full mt-2 p-2.5 rounded-xl bg-muted/40 border border-border/60 flex items-center justify-between gap-2 text-left">
-                <span className="text-xs font-semibold text-foreground truncate">{previewQr.note}</span>
+              <div className="w-full px-3 py-2 rounded-xl bg-muted/40 border border-border/60 flex items-center justify-between gap-2 text-left">
+                <span className="text-xs font-medium text-foreground truncate">{previewQr.note}</span>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => handleCopyNote(previewQr.id, previewQr.note!)}
-                  className="h-7 px-2 text-[10px] font-bold gap-1 shrink-0"
+                  className="h-7 px-2 text-[11px] font-semibold gap-1 shrink-0"
                 >
                   {copiedNoteId === previewQr.id ? (
                     <>
@@ -742,11 +699,11 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
               </div>
             )}
 
-            <div className="flex items-center gap-2 mt-4 w-full">
+            <DialogFooter className="w-full flex-row gap-2 pt-1 sm:space-x-0">
               <a
                 href={previewQr.qrUrl}
                 download={`${previewQr.payerName}-Payment-QR.png`}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-xl bg-foreground text-background hover:bg-foreground/90 font-bold text-xs shadow-sm transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-xs shadow-sm transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Save Image</span>
@@ -756,11 +713,11 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
                 variant="outline"
                 size="sm"
                 onClick={() => setPreviewQr(null)}
-                className="h-9 px-4 rounded-xl text-xs font-bold"
+                className="h-9 px-4 rounded-xl text-xs font-semibold"
               >
-                Close
+                Done
               </Button>
-            </div>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       )}
@@ -794,7 +751,7 @@ export function GroupConfiguration({ group, onDeleteGroup }: GroupConfigurationP
         onOpenChange={setIsDeleteModalOpen}
         title="Delete Group?"
         itemName={group.name}
-        description={`Are you sure you want to delete "${group.name}"?`}
+        description={`Delete "${group.name}"?`}
         warningNotice="Linked bills stay in your bills list as standalone bills."
         confirmText="Delete"
         onConfirm={async () => {

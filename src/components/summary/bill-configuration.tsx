@@ -15,6 +15,7 @@ import {
     Coins,
     QrCode,
     Crown,
+    SlidersHorizontal,
 } from "lucide-react";
 import { useBillStore, type Person, type GlobalCharge, type Item } from "@/store/useBillStore";
 import { useGroupStore } from "@/store/useGroupStore";
@@ -49,10 +50,10 @@ export interface BillConfigurationProps {
     setQrCode?: (url: string) => void;
 }
 
-const CHARGE_PRESETS: Array<{ name: string; amount: number; type: 'percent' | 'fixed' }> = [
-    { name: 'VAT (8%)', amount: 8, type: 'percent' },
-    { name: 'Tax (10%)', amount: 10, type: 'percent' },
-    { name: 'Service (5%)', amount: 5, type: 'percent' },
+const CHARGE_PRESETS: Array<{ label: string; name: string; amount: number; type: 'percent' | 'fixed' }> = [
+    { label: 'VAT 8%', name: 'VAT (8%)', amount: 8, type: 'percent' },
+    { label: 'Tax 10%', name: 'Tax (10%)', amount: 10, type: 'percent' },
+    { label: 'Service 5%', name: 'Service (5%)', amount: 5, type: 'percent' },
 ];
 
 export function BillConfiguration(props: BillConfigurationProps = {}) {
@@ -144,7 +145,12 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
 
     const totalItemCost = calculateBillTotals({ items }).subtotal;
 
-    const handleTypeChange = (chargeId: string, currentAmount: number, currentType: 'fixed' | 'percent', targetType: 'fixed' | 'percent') => {
+    const handleTypeChange = (
+        chargeId: string,
+        currentAmount: number,
+        currentType: 'fixed' | 'percent',
+        targetType: 'fixed' | 'percent'
+    ) => {
         if (currentType === targetType) return;
 
         let newAmount = currentAmount;
@@ -183,14 +189,14 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
         <>
             <SettingsPageLayout
                 title="Bill Settings"
-                subtitle="Details, currency, taxes & payment QR"
+                subtitle="Details, charges & payment QR."
                 saving={saving}
                 saved={saved}
                 isLocal={isLocal}
                 admin={{
                     isReadOnly,
                     roleBadgeText: isReadOnly ? 'Viewer' : 'Owner',
-                    adminTitle: isReadOnly ? 'Read-Only Access' : 'Bill Administration',
+                    adminTitle: isReadOnly ? 'Read-Only Access' : 'Ownership',
                     adminDescription: isReadOnly
                         ? 'Owner-only settings.'
                         : 'Transfer ownership or delete this bill.',
@@ -200,240 +206,261 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
                     deleteButtonText: 'Delete Bill',
                 }}
             >
-            {/* Section 1: General Bill Info (2x2 Grid Card) */}
-            <div className="p-3.5 sm:p-4 rounded-2xl border border-border/70 bg-card/60 space-y-3">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div className="space-y-1">
-                                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <Tag className="w-3 h-3 text-primary" /> Bill Name
-                                    </Label>
-                                    <Input
-                                        placeholder="Bill name"
-                                        value={billName}
-                                        disabled={isReadOnly}
-                                        onChange={(e) => setBillName(e.target.value)}
-                                        className="h-9 bg-background/70 border-border/80 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-semibold text-xs disabled:opacity-60"
-                                    />
-                                </div>
+                {/* Section 1: General */}
+                <section className="space-y-2">
+                    <div className="flex items-center gap-2 px-1">
+                        <SlidersHorizontal className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                            General
+                        </h3>
+                    </div>
 
-                                <div className="space-y-1">
-                                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <MapPin className="w-3 h-3" /> Venue / Location
-                                    </Label>
-                                    <Input
-                                        placeholder="Location"
-                                        value={location}
-                                        disabled={isReadOnly}
-                                        onChange={(e) => setLocation(e.target.value)}
-                                        className="h-9 bg-background/70 border-border/80 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-medium text-xs disabled:opacity-60"
-                                    />
-                                </div>
+                    <div className="rounded-[22px] border border-border/60 bg-card p-4 space-y-3.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                                    <Tag className="w-3 h-3 text-primary" /> Bill Name
+                                </Label>
+                                <Input
+                                    placeholder="Bill name"
+                                    value={billName}
+                                    disabled={isReadOnly}
+                                    onChange={(e) => setBillName(e.target.value)}
+                                    className="h-9 px-3 bg-background/60 border-border/70 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-medium text-[13px] disabled:opacity-60"
+                                />
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                                <div className="space-y-1">
-                                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <Coins className="w-3 h-3 text-primary" /> Currency
-                                    </Label>
-                                    <CurrencyDropdown variant="default" className="h-9 bg-background/70" disabled={isReadOnly} />
-                                </div>
-
-                                <div className="space-y-1">
-                                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                        <Folder className="w-3 h-3 text-primary" /> Linked Group
-                                    </Label>
-                                    <Select
-                                        value={groupId || "none"}
-                                        onValueChange={handleGroupSelect}
-                                        disabled={isReadOnly}
-                                    >
-                                        <SelectTrigger className="h-9 bg-background/70 border-border/80 rounded-xl font-medium text-xs">
-                                            <SelectValue placeholder="Standalone Bill" />
-                                        </SelectTrigger>
-                                        <SelectContent className="rounded-xl">
-                                            <SelectItem value="none" className="text-xs">Standalone Bill</SelectItem>
-                                            {groups.map((g) => (
-                                                <SelectItem key={g.id} value={g.id} className="text-xs">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <Folder className="w-3 h-3 text-primary shrink-0" />
-                                                        <span className="truncate">{g.name}</span>
-                                                    </div>
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                                    <MapPin className="w-3 h-3 text-primary" /> Venue
+                                </Label>
+                                <Input
+                                    placeholder="Location"
+                                    value={location}
+                                    disabled={isReadOnly}
+                                    onChange={(e) => setLocation(e.target.value)}
+                                    className="h-9 px-3 bg-background/60 border-border/70 rounded-xl focus-visible:ring-1 focus-visible:ring-primary/40 font-medium text-[13px] disabled:opacity-60"
+                                />
                             </div>
-
-                            {people.length > 0 && (
-                                <div className="pt-1 border-t border-border/50 flex items-center justify-between gap-3">
-                                    <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 shrink-0">
-                                        <Crown className="w-3.5 h-3.5 text-amber-500" /> Primary Payer (Host)
-                                    </Label>
-                                    <Select value={hostId || ""} onValueChange={setHostId} disabled={isReadOnly}>
-                                        <SelectTrigger className="h-8 w-auto min-w-[140px] max-w-[220px] bg-background/70 border-border/80 rounded-xl font-semibold text-xs">
-                                            <SelectValue placeholder="Select host" />
-                                        </SelectTrigger>
-                                        <SelectContent align="end" className="rounded-xl">
-                                            {people.map((p) => (
-                                                <SelectItem key={p.id} value={p.id} className="text-xs font-medium">
-                                                    {p.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            )}
                         </div>
 
-                        {/* Section 2: Extra Charges & Taxes (Compact Single-Line Rows + Quick Presets) */}
-                        <div className="p-3.5 sm:p-4 rounded-2xl border border-border/70 bg-card/60 space-y-3">
-                            <div className="flex items-center justify-between gap-2 flex-wrap">
-                                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                    <Percent className="w-3.5 h-3.5 text-primary" /> Extra Charges &amp; Taxes
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                                    <Coins className="w-3 h-3 text-primary" /> Currency
                                 </Label>
-
-                                {!isReadOnly && (
-                                    <div className="flex items-center gap-1 flex-wrap">
-                                        {CHARGE_PRESETS.map((preset) => (
-                                            <button
-                                                key={preset.name}
-                                                type="button"
-                                                onClick={() => addGlobalCharge(preset)}
-                                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-muted/50 hover:bg-primary/10 hover:text-primary border border-border/60 text-[10px] font-semibold text-muted-foreground transition-colors cursor-pointer active:scale-95"
-                                            >
-                                                <Plus className="w-2.5 h-2.5" />
-                                                <span>{preset.name}</span>
-                                            </button>
-                                        ))}
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="h-6 px-2 text-[10px] font-bold rounded-lg gap-1"
-                                            onClick={() => addGlobalCharge({ name: "Custom Charge", amount: 0, type: 'fixed' })}
-                                        >
-                                            <Plus className="w-2.5 h-2.5" /> Custom
-                                        </Button>
-                                    </div>
-                                )}
+                                <CurrencyDropdown variant="default" className="h-9 bg-background/60" disabled={isReadOnly} />
                             </div>
 
-                            {globalCharges.length > 0 ? (
-                                <div className="space-y-2">
-                                    {globalCharges.map((charge) => (
-                                        <div
-                                            key={charge.id}
-                                            className="flex items-center gap-2 p-2 rounded-xl bg-background/70 border border-border/60"
-                                        >
-                                            <Input
-                                                value={charge.name}
-                                                disabled={isReadOnly}
-                                                onChange={(e) => updateGlobalCharge(charge.id, { name: e.target.value })}
-                                                className="h-8 text-xs font-semibold bg-transparent border-border/50 rounded-lg flex-1 min-w-[100px]"
-                                                placeholder="Charge name..."
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                                    <Folder className="w-3 h-3 text-primary" /> Linked Group
+                                </Label>
+                                <Select
+                                    value={groupId || "none"}
+                                    onValueChange={handleGroupSelect}
+                                    disabled={isReadOnly}
+                                >
+                                    <SelectTrigger className="h-9 px-3 bg-background/60 border-border/70 rounded-xl font-medium text-[13px]">
+                                        <SelectValue placeholder="Standalone" />
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-xl">
+                                        <SelectItem value="none" className="text-xs">Standalone</SelectItem>
+                                        {groups.map((g) => (
+                                            <SelectItem key={g.id} value={g.id} className="text-xs">
+                                                <div className="flex items-center gap-1.5">
+                                                    <Folder className="w-3 h-3 text-primary shrink-0" />
+                                                    <span className="truncate">{g.name}</span>
+                                                </div>
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        {people.length > 0 && (
+                            <div className="pt-3 border-t border-border/50 flex items-center justify-between gap-3">
+                                <Label className="text-xs font-medium text-foreground flex items-center gap-1.5 shrink-0">
+                                    <Crown className="w-3.5 h-3.5 text-primary" /> Primary Payer
+                                </Label>
+                                <Select value={hostId || ""} onValueChange={setHostId} disabled={isReadOnly}>
+                                    <SelectTrigger className="h-9 w-auto min-w-[140px] max-w-[220px] bg-background/60 border-border/70 rounded-xl font-medium text-[13px]">
+                                        <SelectValue placeholder="Select host" />
+                                    </SelectTrigger>
+                                    <SelectContent align="end" className="rounded-xl">
+                                        {people.map((p) => (
+                                            <SelectItem key={p.id} value={p.id} className="text-xs font-medium">
+                                                {p.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
+                    </div>
+                </section>
+
+                {/* Section 2: Charges & Taxes */}
+                <section className="space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                        <div className="flex items-center gap-2">
+                            <Percent className="w-3.5 h-3.5 text-primary shrink-0" />
+                            <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Charges &amp; Taxes
+                            </h3>
+                        </div>
+
+                        {!isReadOnly && (
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                                {CHARGE_PRESETS.map((preset) => (
+                                    <button
+                                        key={preset.name}
+                                        type="button"
+                                        onClick={() => addGlobalCharge({ name: preset.name, amount: preset.amount, type: preset.type })}
+                                        className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-foreground/[0.04] hover:bg-primary/10 hover:text-primary border border-border/60 text-[11px] font-semibold text-muted-foreground transition-colors cursor-pointer active:scale-95"
+                                    >
+                                        <Plus className="w-3 h-3" />
+                                        <span>{preset.label}</span>
+                                    </button>
+                                ))}
+                                <button
+                                    type="button"
+                                    onClick={() => addGlobalCharge({ name: "Custom Charge", amount: 0, type: 'fixed' })}
+                                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-primary/10 text-primary border border-primary/25 hover:bg-primary/15 text-[11px] font-semibold transition-colors cursor-pointer active:scale-95"
+                                >
+                                    <Plus className="w-3 h-3" />
+                                    <span>Custom</span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="rounded-[22px] border border-border/60 bg-card p-3 sm:p-4">
+                        {globalCharges.length > 0 ? (
+                            <div className="divide-y divide-border/50">
+                                {globalCharges.map((charge) => (
+                                    <div
+                                        key={charge.id}
+                                        className="flex items-center gap-2 py-2.5 first:pt-0 last:pb-0"
+                                    >
+                                        <Input
+                                            value={charge.name}
+                                            disabled={isReadOnly}
+                                            onChange={(e) => updateGlobalCharge(charge.id, { name: e.target.value })}
+                                            className="h-8 text-xs font-medium bg-background/60 border-border/60 rounded-lg flex-1 min-w-[84px]"
+                                            placeholder="Charge name"
+                                        />
+                                        <div className="w-24 sm:w-28 shrink-0">
+                                            <CurrencyInput
+                                                value={charge.amount}
+                                                onChange={(val) => updateGlobalCharge(charge.id, { amount: val })}
+                                                className="h-8 text-xs bg-background/60 border-border/60 rounded-lg font-semibold text-right px-2"
+                                                placeholder="0"
                                             />
-                                            <div className="w-28 sm:w-32 shrink-0">
-                                                <CurrencyInput
-                                                    value={charge.amount}
-                                                    onChange={(val) => updateGlobalCharge(charge.id, { amount: val })}
-                                                    className="h-8 text-xs bg-background border-border/50 rounded-lg font-bold text-right px-2"
-                                                    placeholder="0"
-                                                />
-                                            </div>
-                                            <div className="flex bg-muted/60 border border-border/60 rounded-lg p-0.5 shrink-0">
-                                                <button
-                                                    type="button"
-                                                    disabled={isReadOnly}
-                                                    className={cn(
-                                                        "h-7 px-2 rounded-md text-[10px] font-bold transition-all cursor-pointer",
-                                                        charge.type === 'percent'
-                                                            ? "bg-foreground text-background shadow-2xs"
-                                                            : "text-muted-foreground hover:text-foreground"
-                                                    )}
-                                                    onClick={() => handleTypeChange(charge.id, charge.amount, charge.type, 'percent')}
-                                                >
-                                                    %
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    disabled={isReadOnly}
-                                                    className={cn(
-                                                        "h-7 px-2 rounded-md text-[10px] font-bold transition-all cursor-pointer",
-                                                        charge.type === 'fixed'
-                                                            ? "bg-foreground text-background shadow-2xs"
-                                                            : "text-muted-foreground hover:text-foreground"
-                                                    )}
-                                                    onClick={() => handleTypeChange(charge.id, charge.amount, charge.type, 'fixed')}
-                                                >
-                                                    {getCurrencySymbol(currency)}
-                                                </button>
-                                            </div>
-                                            {!isReadOnly && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg shrink-0"
-                                                    onClick={() => setChargeToDelete(charge)}
-                                                    title="Delete charge"
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                </Button>
-                                            )}
                                         </div>
-                                    ))}
+                                        <div className="flex bg-muted/50 border border-border/60 rounded-lg p-0.5 shrink-0">
+                                            <button
+                                                type="button"
+                                                disabled={isReadOnly}
+                                                className={cn(
+                                                    "h-7 px-2 rounded-md text-[10px] font-bold transition-colors cursor-pointer",
+                                                    charge.type === 'percent'
+                                                        ? "bg-primary text-primary-foreground"
+                                                        : "text-muted-foreground hover:text-foreground"
+                                                )}
+                                                onClick={() => handleTypeChange(charge.id, charge.amount, charge.type, 'percent')}
+                                            >
+                                                %
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={isReadOnly}
+                                                className={cn(
+                                                    "h-7 px-2 rounded-md text-[10px] font-bold transition-colors cursor-pointer",
+                                                    charge.type === 'fixed'
+                                                        ? "bg-primary text-primary-foreground"
+                                                        : "text-muted-foreground hover:text-foreground"
+                                                )}
+                                                onClick={() => handleTypeChange(charge.id, charge.amount, charge.type, 'fixed')}
+                                            >
+                                                {getCurrencySymbol(currency)}
+                                            </button>
+                                        </div>
+                                        {!isReadOnly && (
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg shrink-0"
+                                                onClick={() => setChargeToDelete(charge)}
+                                                title="Delete charge"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </Button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-xs text-muted-foreground py-3 text-center">
+                                No extra charges yet.
+                            </p>
+                        )}
+                    </div>
+                </section>
+
+                {/* Section 3: Payment QR */}
+                <section className="space-y-2">
+                    <div className="flex items-center gap-2 px-1">
+                        <QrCode className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Payment QR
+                        </h3>
+                    </div>
+
+                    <div className="rounded-[22px] border border-border/60 bg-card p-4 flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-3 min-w-0">
+                            {qrCode ? (
+                                <div className="w-12 h-12 rounded-xl bg-white border border-border p-1 shrink-0 overflow-hidden">
+                                    <img src={qrCode} alt="Payment QR" className="w-full h-full object-contain" />
                                 </div>
                             ) : (
-                                <p className="text-[11px] text-muted-foreground/70 py-1.5 text-center border border-dashed border-border/60 rounded-xl bg-muted/10">
-                                    No extra charges applied. Tap a preset above to add VAT or service tax.
+                                <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                                    <QrCode className="w-4 h-4" />
+                                </div>
+                            )}
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold text-foreground">Host Payment QR</p>
+                                <p className="text-xs text-muted-foreground truncate">
+                                    {qrCode ? "Shown in Summary" : "Upload bank or wallet QR"}
                                 </p>
-                            )}
-                        </div>
-
-                        {/* Section 3: Compact Payment QR Code Card */}
-                        <div className="p-3.5 sm:p-4 rounded-2xl border border-border/70 bg-card/60 flex items-center justify-between gap-3 flex-wrap">
-                            <div className="flex items-center gap-3 min-w-0">
-                                {qrCode ? (
-                                    <div className="w-12 h-12 rounded-xl bg-white border border-border p-1 shrink-0 overflow-hidden">
-                                        <img src={qrCode} alt="Payment QR" className="w-full h-full object-contain" />
-                                    </div>
-                                ) : (
-                                    <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                                        <QrCode className="w-4 h-4" />
-                                    </div>
-                                )}
-                                <div className="min-w-0">
-                                    <p className="text-xs font-bold text-foreground">Host Payment QR Code</p>
-                                    <p className="text-[11px] text-muted-foreground truncate">
-                                        {qrCode
-                                            ? (isLocal ? "Displayed in Summary (stored locally on this device)" : "Displayed in Summary for instant scanning")
-                                            : "Upload bank or e-wallet QR for participants"}
-                                    </p>
-                                </div>
                             </div>
-
-                            {!isReadOnly && (
-                                <div className="flex items-center gap-2 shrink-0">
-                                    {qrCode ? (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => setQrCode("")}
-                                            className="h-8 rounded-xl text-xs font-semibold text-destructive hover:text-destructive border-destructive/30 hover:bg-destructive/10"
-                                        >
-                                            Remove QR
-                                        </Button>
-                                    ) : (
-                                        <QrUploadButton
-                                            onImageSelected={(dataUrl) => setQrCode(dataUrl)}
-                                            disabled={isReadOnly}
-                                            label="Upload QR"
-                                        />
-                                    )}
-                                </div>
-                            )}
                         </div>
-        </SettingsPageLayout>
+
+                        {!isReadOnly && (
+                            <div className="flex items-center gap-2 shrink-0">
+                                {qrCode ? (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setQrCode("")}
+                                        className="h-9 px-3.5 rounded-xl text-xs font-semibold text-destructive hover:text-destructive border-destructive/30 hover:bg-destructive/10"
+                                    >
+                                        Remove
+                                    </Button>
+                                ) : (
+                                    <QrUploadButton
+                                        onImageSelected={(dataUrl) => setQrCode(dataUrl)}
+                                        disabled={isReadOnly}
+                                        label="Upload QR"
+                                    />
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </section>
+            </SettingsPageLayout>
 
             {targetGroupData && (
                 <InheritParticipantsDialog
@@ -476,7 +503,7 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
                     onOpenChange={setIsDeleteModalOpen}
                     title="Delete Bill?"
                     itemName={billName || 'Untitled Bill'}
-                    description="Are you sure you want to permanently delete this bill and all associated items and calculations? This action cannot be undone."
+                    description="Delete this bill and all its items?"
                     confirmText="Delete Bill"
                     isLoading={isDeletingBill}
                     onConfirm={async () => {
@@ -497,8 +524,8 @@ export function BillConfiguration(props: BillConfigurationProps = {}) {
                 onOpenChange={(open) => !open && setChargeToDelete(null)}
                 title="Delete Charge?"
                 itemName={chargeToDelete?.name}
-                description={`Are you sure you want to remove the "${chargeToDelete?.name}" charge from this bill?`}
-                confirmText="Delete Charge"
+                description={`Remove "${chargeToDelete?.name}" from this bill?`}
+                confirmText="Delete"
                 onConfirm={() => {
                     if (chargeToDelete) {
                         removeGlobalCharge(chargeToDelete.id);
