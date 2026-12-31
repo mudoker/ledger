@@ -240,53 +240,55 @@ export function V2GroupOverview({
       <PullToRefresh onRefresh={handleRefresh} className="flex flex-1 flex-col min-h-0">
         <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 pt-2 pb-32 space-y-5">
           {/* Focal Prism Group Hero */}
-          <GlassSpecularCard tier="prism" className="rounded-[28px] p-5 sm:p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="v2-emblem flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
-                  <Folder className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="v2-page-title font-bold text-[var(--v2-text-primary)] truncate">
-                      {group.name}
-                    </h1>
-                    {group.is_owner && (
-                      <button
-                        type="button"
-                        onClick={() => setIsEditModalOpen(true)}
-                        aria-label="Edit group"
-                        title="Edit group details"
-                        className="v2-glass-pill v2-pressable v2-touch-target inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[var(--v2-text-secondary)] hover:text-[var(--v2-text-primary)] cursor-pointer"
-                      >
-                        <Pencil className="h-3 w-3" />
-                      </button>
-                    )}
-                    <GlassBadge variant={group.is_owner ? 'accent' : 'default'}>
-                      {group.is_owner ? <Crown className="h-2.5 w-2.5" /> : null}
-                      <span>{group.is_owner ? 'Owner' : 'Member'}</span>
-                    </GlassBadge>
-                    <GlassBadge variant={group.visibility === 'restricted' ? 'default' : 'emerald'}>
-                      {group.visibility === 'restricted' ? (
-                        <Lock className="h-2.5 w-2.5" />
-                      ) : (
-                        <Globe className="h-2.5 w-2.5" />
-                      )}
-                      <span>{group.visibility === 'restricted' ? 'Restricted' : 'Public'}</span>
-                    </GlassBadge>
+          <GlassSpecularCard tier="prism" className="rounded-[28px] p-5 sm:p-6 space-y-5">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="v2-emblem flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
+                    <Folder className="h-5 w-5" />
                   </div>
-                  {group.description ? (
-                    <p className="mt-1 text-xs text-[var(--v2-text-secondary)]">
-                      {group.description}
-                    </p>
-                  ) : null}
-                  {group.owner_name && !group.is_owner ? (
-                    <p className="mt-1 text-[11px] text-[var(--v2-text-muted)]">
-                      Managed by {group.owner_name}
-                    </p>
-                  ) : null}
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--v2-text-primary)] truncate">
+                    {group.name}
+                  </h1>
                 </div>
+                {group.is_owner && (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditModalOpen(true)}
+                    aria-label="Edit group"
+                    title="Edit group details"
+                    className="v2-glass-pill v2-pressable v2-touch-target inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--v2-text-secondary)] hover:text-[var(--v2-text-primary)] cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <GlassBadge variant={group.is_owner ? 'accent' : 'default'}>
+                  {group.is_owner ? <Crown className="h-2.5 w-2.5" /> : null}
+                  <span>{group.is_owner ? 'Owner' : 'Member'}</span>
+                </GlassBadge>
+                <GlassBadge variant={group.visibility === 'restricted' ? 'default' : 'emerald'}>
+                  {group.visibility === 'restricted' ? (
+                    <Lock className="h-2.5 w-2.5" />
+                  ) : (
+                    <Globe className="h-2.5 w-2.5" />
+                  )}
+                  <span>{group.visibility === 'restricted' ? 'Restricted' : 'Public'}</span>
+                </GlassBadge>
+              </div>
+
+              {group.description ? (
+                <p className="mt-2.5 text-xs text-[var(--v2-text-secondary)] leading-relaxed">
+                  {group.description}
+                </p>
+              ) : null}
+              {group.owner_name && !group.is_owner ? (
+                <p className="mt-2.5 text-[11px] text-[var(--v2-text-muted)]">
+                  Managed by {group.owner_name}
+                </p>
+              ) : null}
             </div>
 
             <GlassMetricStrip
