@@ -796,10 +796,18 @@ html.v2-theme-active [role="alertdialog"] {
   -webkit-backdrop-filter: blur(32px) saturate(195%) !important;
   backdrop-filter: blur(32px) saturate(195%) !important;
   border: 1px solid var(--v2-border-strong) !important;
-  border-radius: 26px !important;
   box-shadow:
     inset 0 1px 0 var(--v2-specular),
     var(--v2-shadow-elevated) !important;
+}
+
+html.v2-theme-active [role="dialog"]:not([data-v2-sheet="true"]),
+html.v2-theme-active [role="alertdialog"] {
+  border-radius: 26px !important;
+}
+
+html.v2-theme-active [data-radix-popper-content-wrapper] > div {
+  border-radius: 14px !important;
 }
 
 html.v2-theme-active [role="dialog"]:not([data-v2-sheet="true"]) input:not([type="checkbox"]):not([type="radio"]),
