@@ -388,27 +388,36 @@ export function ItemRow({ item }: { item: Item }) {
                                                     )}
                                                 </button>
                                             </PopoverTrigger>
-                                            <PopoverContent side="top" align="center" sideOffset={6} className="w-auto min-w-[140px] max-w-xs text-xs p-2.5 space-y-1 shadow-2xl border-border rounded-xl z-[200]">
-                                                <div className="flex items-center gap-1.5 font-bold">
-                                                    <span className="text-foreground">{p.name}</span>
-                                                    {isAppMember ? (
-                                                        <span className="text-[8px] font-bold uppercase px-1 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0 leading-none">
-                                                            Member
-                                                        </span>
-                                                    ) : (
-                                                        <span className="text-[8px] font-bold uppercase px-1 py-0.5 rounded bg-muted text-muted-foreground border border-border shrink-0 leading-none">
-                                                            Anon
-                                                        </span>
-                                                    )}
+                                            <PopoverContent
+                                                side="top"
+                                                align="center"
+                                                sideOffset={6}
+                                                className="w-auto max-w-[240px] px-3 py-2 text-xs shadow-xl border-border rounded-xl z-[200]"
+                                            >
+                                                <div className="flex items-center gap-2 whitespace-nowrap">
+                                                    <span className="font-semibold text-foreground truncate max-w-[110px]">
+                                                        {p.name}
+                                                    </span>
+                                                    <span
+                                                        className={cn(
+                                                            "text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md border shrink-0 leading-none",
+                                                            isAppMember
+                                                                ? "bg-primary/10 text-primary border-primary/20"
+                                                                : "bg-muted/80 text-muted-foreground border-border/80"
+                                                        )}
+                                                    >
+                                                        {isAppMember ? "Member" : "Anon"}
+                                                    </span>
+                                                    <span className="h-3 w-px bg-border/80 shrink-0" aria-hidden="true" />
+                                                    <span className="text-primary font-bold tabular-nums shrink-0">
+                                                        {formatCurrency(pShare)}
+                                                    </span>
                                                 </div>
-                                                <div className="text-primary font-bold text-xs tabular-nums">
-                                                    {formatCurrency(pShare)}
-                                                    {qty > 1 && Math.round(pQty) > 1 && (
-                                                        <span className="text-muted-foreground font-normal ml-1.5 text-[11px]">
-                                                            ({Math.round(pQty)} of {qty} portions)
-                                                        </span>
-                                                    )}
-                                                </div>
+                                                {qty > 1 && Math.round(pQty) > 1 && (
+                                                    <div className="mt-1 text-[10px] text-muted-foreground tabular-nums">
+                                                        {Math.round(pQty)} of {qty} units
+                                                    </div>
+                                                )}
                                             </PopoverContent>
                                         </Popover>
                                     );
@@ -423,7 +432,7 @@ export function ItemRow({ item }: { item: Item }) {
                                                 +{assignedPeople.length - 8}
                                             </button>
                                         </PopoverTrigger>
-                                        <PopoverContent side="top" align="center" sideOffset={6} className="w-auto min-w-[160px] max-w-xs text-xs p-2.5 space-y-1.5 shadow-2xl border-border rounded-xl z-[200]">
+                                        <PopoverContent side="top" align="center" sideOffset={6} className="w-auto min-w-[148px] max-w-[240px] px-3 py-2.5 text-xs space-y-1.5 shadow-xl border-border rounded-xl z-[200]">
                                             <div className="font-bold text-muted-foreground text-[10px] uppercase">
                                                 +{assignedPeople.length - 8} More
                                             </div>
