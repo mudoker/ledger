@@ -152,35 +152,39 @@ export function scrollActiveInputIntoView(target?: Element | null) {
     curr = curr.parentElement;
   }
 
+  const vv = window.visualViewport;
+  const visibleTop = vv ? vv.offsetTop || 0 : 0;
+  const visibleBottom = vv ? visibleTop + vv.height : window.innerHeight;
+
   if (scrollContainer) {
     const containerRect = scrollContainer.getBoundingClientRect();
     const elRect = el.getBoundingClientRect();
+    const effectiveBottom = Math.min(containerRect.bottom, visibleBottom) - 16;
+    const effectiveTop = Math.max(containerRect.top, visibleTop) + 16;
 
-    if (elRect.bottom > containerRect.bottom - 16) {
+    if (elRect.bottom > effectiveBottom) {
       scrollContainer.scrollBy({
-        top: elRect.bottom - containerRect.bottom + 32,
+        top: elRect.bottom - effectiveBottom + 24,
         behavior: "smooth",
       });
-    } else if (elRect.top < containerRect.top + 16) {
+    } else if (elRect.top < effectiveTop) {
       scrollContainer.scrollBy({
-        top: elRect.top - containerRect.top - 32,
+        top: elRect.top - effectiveTop - 24,
         behavior: "smooth",
       });
     }
   } else {
     // 2. On regular page outside modal
-    const vv = window.visualViewport;
-    const visibleH = vv ? vv.height : window.innerHeight;
     const elRect = el.getBoundingClientRect();
 
-    if (elRect.bottom > visibleH - 40) {
+    if (elRect.bottom > visibleBottom - 24) {
       window.scrollBy({
-        top: elRect.bottom - (visibleH - 56),
+        top: elRect.bottom - (visibleBottom - 40),
         behavior: "smooth",
       });
-    } else if (elRect.top < 64) {
+    } else if (elRect.top < visibleTop + 64) {
       window.scrollBy({
-        top: elRect.top - 72,
+        top: elRect.top - (visibleTop + 72),
         behavior: "smooth",
       });
     }
@@ -193,40 +197,40 @@ export function ViewportUnzoom() {
 
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     let focusOutTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    let scrollTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    let scrollRafId: number | undefined;
 
     maxViewportH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 
-    // Helper to run checks across the keyboard animation lifecycle only when needed
-    const scheduleChecks = (el: HTMLElement) => {
-      updateViewportState();
-      scrollActiveInputIntoView(el);
-
-      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
-        setTimeout(() => {
+    // Single debounced scroll helper so competing smooth scrolls never fire simultaneously
+    const scheduleScroll = (el: HTMLElement, delayMs: number) => {
+      if (scrollTimeoutId) clearTimeout(scrollTimeoutId);
+      if (scrollRafId) cancelAnimationFrame(scrollRafId);
+      scrollTimeoutId = setTimeout(() => {
+        scrollRafId = requestAnimationFrame(() => {
           updateViewportState();
-          scrollActiveInputIntoView(el);
-        }, 180);
-      }
+          if (isInputField(document.activeElement)) {
+            scrollActiveInputIntoView(document.activeElement === el ? el : document.activeElement);
+          }
+        });
+      }, delayMs);
     };
 
-    // When an input gains focus, mark root immediately and update viewport state
+    // When an input gains focus, mark root immediately and schedule one settled scroll
     const handleFocusIn = (e: FocusEvent) => {
       if (isInputField(e.target as Element)) {
         if (focusOutTimeoutId) clearTimeout(focusOutTimeoutId);
         document.documentElement.setAttribute("data-input-focused", "true");
-        scheduleChecks(e.target as HTMLElement);
+        updateViewportState();
+        scheduleScroll(e.target as HTMLElement, 160);
       }
     };
 
-    // When user touches or clicks an input (even if already focused via autoFocus on mobile)
+    // Tap outside an active input on non-interactive whitespace blurs it to dismiss the keyboard
     const handleTouchStart = (e: TouchEvent) => {
       const inputEl = (e.target as Element)?.closest("input, textarea, select, [contenteditable='true']");
-      if (inputEl) {
-        scheduleChecks(inputEl as HTMLElement);
-        return;
-      }
+      if (inputEl) return;
 
-      // If user taps outside an input on non-interactive whitespace, blur active input to close keyboard
       const active = document.activeElement;
       if (isInputField(active)) {
         const touchedEl = e.target as Element | null;
@@ -234,13 +238,6 @@ export function ViewportUnzoom() {
         if (!isInteractive && touchedEl && !touchedEl.contains(active) && touchedEl !== active) {
           (active as HTMLElement).blur();
         }
-      }
-    };
-
-    const handleClick = (e: MouseEvent) => {
-      const inputEl = (e.target as Element)?.closest("input, textarea, select, [contenteditable='true']");
-      if (inputEl) {
-        scheduleChecks(inputEl as HTMLElement);
       }
     };
 
@@ -276,25 +273,19 @@ export function ViewportUnzoom() {
     const handleViewportResize = () => {
       updateViewportState();
       if (isInputField(document.activeElement)) {
-        scrollActiveInputIntoView(document.activeElement as HTMLElement);
+        scheduleScroll(document.activeElement as HTMLElement, 80);
       } else {
         unzoomViewport();
       }
     };
 
-    const handleViewportScroll = () => {
-      updateViewportState();
-    };
-
     document.addEventListener("focusin", handleFocusIn, true);
     document.addEventListener("focusout", handleFocusOut, true);
     document.addEventListener("touchstart", handleTouchStart, { passive: true });
-    document.addEventListener("click", handleClick, true);
     window.addEventListener("orientationchange", handleOrientationChange);
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", handleViewportResize);
-      window.visualViewport.addEventListener("scroll", handleViewportScroll);
     }
 
     // Initialize root CSS variables on mount
@@ -303,14 +294,14 @@ export function ViewportUnzoom() {
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
       if (focusOutTimeoutId) clearTimeout(focusOutTimeoutId);
+      if (scrollTimeoutId) clearTimeout(scrollTimeoutId);
+      if (scrollRafId) cancelAnimationFrame(scrollRafId);
       document.removeEventListener("focusin", handleFocusIn, true);
       document.removeEventListener("focusout", handleFocusOut, true);
       document.removeEventListener("touchstart", handleTouchStart);
-      document.removeEventListener("click", handleClick, true);
       window.removeEventListener("orientationchange", handleOrientationChange);
       if (window.visualViewport) {
         window.visualViewport.removeEventListener("resize", handleViewportResize);
-        window.visualViewport.removeEventListener("scroll", handleViewportScroll);
       }
     };
   }, []);

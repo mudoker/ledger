@@ -253,3 +253,11 @@ html[data-input-focused="true"] .keyboard-hide {
   display: none !important;
 }
 
+html[data-keyboard-open="true"] .keyboard-workspace-pad {
+  padding-bottom: calc(var(--keyboard-height, 0px) + 12px) !important;
+}
+
+html[data-keyboard-open="true"] .keyboard-page-pad {
+  padding-bottom: calc(var(--keyboard-height, 0px) + 6rem) !important;
+}
+

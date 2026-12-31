@@ -125,7 +125,7 @@ export function PeopleSection() {
 
             <CardContent className="flex-1 min-h-0 p-0 overflow-hidden flex flex-col container-query-pane">
                 <ScrollArea className="flex-1 min-h-0 h-full px-2 sm:px-4 md:px-5">
-                    <div className="space-y-3 sm:space-y-4 py-1 pr-1 sm:pr-2">
+                    <div className="space-y-3 sm:space-y-4 py-1 pb-6 pr-1 sm:pr-2">
                         {/* Unified Modern Add Participant & Group Quick-Add */}
                         {!isReadOnly && (
                             <div className="rounded-2xl border border-border/80 bg-card/60 backdrop-blur-sm shadow-2xs focus-within:border-primary/40 focus-within:ring-1 focus-within:ring-primary/30 transition-all">
