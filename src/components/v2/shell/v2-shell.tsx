@@ -143,7 +143,7 @@ export function V2FloatingDock<T extends string = string>({
       <nav
         aria-label="Mobile Navigation"
         className={cn(
-          'keyboard-hide fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.7rem)] left-3 right-3 z-50 mx-auto max-w-[420px]',
+          'keyboard-hide fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom,0px)-0.5rem))] left-3 right-3 z-50 mx-auto max-w-[420px]',
           desktopHidden && 'md:hidden',
           className
         )}

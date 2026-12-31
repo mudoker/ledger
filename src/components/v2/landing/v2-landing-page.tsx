@@ -783,7 +783,7 @@ export function V2LandingPage({
         aria-hidden="true"
         className="v2-bottom-fade keyboard-hide lg:hidden pointer-events-none fixed bottom-0 left-0 right-0 z-40 h-24"
       />
-      <div className="keyboard-hide lg:hidden fixed bottom-[calc(env(safe-area-inset-bottom,0px)+0.85rem)] left-4 right-4 z-50 mx-auto max-w-md">
+      <div className="keyboard-hide lg:hidden fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom,0px)-0.5rem))] left-4 right-4 z-50 mx-auto max-w-md">
         <button
           type="button"
           onClick={() => setIsSearchModalOpen(true)}

@@ -67,7 +67,7 @@ export function V2BillWorkspace({
   onStartNewBill,
 }: V2BillWorkspaceProps) {
   return (
-    <div className="fixed inset-0 flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden">
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
       {isReadOnly && (
         <div className="v2-glass-elevated flex-none border-b border-[var(--v2-accent-border)] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 text-[11px] sm:text-xs z-30">
           <div className="flex items-center gap-2 min-w-0">
@@ -192,7 +192,7 @@ export function V2BillWorkspace({
           </div>
 
           {/* Mobile Tab Layout (extra bottom padding for floating dock) */}
-          <div className="md:hidden keyboard-workspace-pad flex flex-1 flex-col min-h-0 overflow-hidden pb-[calc(env(safe-area-inset-bottom,0px)+5.2rem)]">
+          <div className="md:hidden keyboard-workspace-pad flex flex-1 flex-col min-h-0 overflow-hidden pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]">
             {mobileTab === 'people' && (
               <div className="flex flex-1 flex-col min-h-0 h-full overflow-hidden">
                 <PeopleSection />
