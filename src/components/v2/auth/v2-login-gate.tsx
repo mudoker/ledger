@@ -51,7 +51,7 @@ export function V2LoginGate() {
           </div>
         </div>
 
-        <GlassSpecularCard tier="prism" className="rounded-[28px] p-5 sm:p-6 space-y-5">
+        <GlassSpecularCard tier="prism" className="rounded-[28px] p-5 sm:p-6" contentClassName="space-y-5">
           <GlassButton
             type="button"
             variant="primary"

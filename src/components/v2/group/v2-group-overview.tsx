@@ -240,7 +240,7 @@ export function V2GroupOverview({
       <PullToRefresh onRefresh={handleRefresh} className="flex flex-1 flex-col min-h-0">
         <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 pt-2 pb-32 space-y-5">
           {/* Focal Prism Group Hero */}
-          <GlassSpecularCard tier="prism" className="rounded-[28px] p-5 sm:p-6 space-y-5">
+          <GlassSpecularCard tier="prism" className="rounded-[28px] p-5 sm:p-6" contentClassName="space-y-5">
             <div>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -264,7 +264,7 @@ export function V2GroupOverview({
                 )}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 <GlassBadge variant={group.is_owner ? 'accent' : 'default'}>
                   {group.is_owner ? <Crown className="h-2.5 w-2.5" /> : null}
                   <span>{group.is_owner ? 'Owner' : 'Member'}</span>

@@ -24,7 +24,7 @@ export function V2UnavailableBillPage({
 }) {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center px-4 py-10">
-      <GlassSpecularCard tier="prism" className="w-full max-w-md rounded-[28px] p-6 text-center space-y-5">
+      <GlassSpecularCard tier="prism" className="w-full max-w-md rounded-[28px] p-6 text-center" contentClassName="space-y-5">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] border border-rose-500/25 bg-rose-500/12 text-rose-500">
           <ShieldAlert className="h-7 w-7" />
         </div>
@@ -100,7 +100,7 @@ export function V2AccessDeniedPage({
 
   return (
     <div className="flex min-h-[100dvh] items-center justify-center px-4 py-10">
-      <GlassSpecularCard tier="prism" className="w-full max-w-lg rounded-[28px] p-6 space-y-5 text-center">
+      <GlassSpecularCard tier="prism" className="w-full max-w-lg rounded-[28px] p-6 text-center" contentClassName="space-y-5">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[20px] border border-[var(--v2-accent-border)] bg-[var(--v2-accent-soft)] text-[var(--v2-accent)]">
           <Lock className="h-7 w-7" />
         </div>

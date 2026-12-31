@@ -53,11 +53,14 @@ GlassCard.displayName = 'GlassCard';
 /* GlassSpecularCard                                                          */
 /* -------------------------------------------------------------------------- */
 
-export type GlassSpecularCardProps = GlassCardProps;
+export type GlassSpecularCardProps = GlassCardProps & {
+  contentClassName?: string;
+};
 
 export function GlassSpecularCard({
   tier = 'prism',
   className,
+  contentClassName,
   children,
   onPointerMove,
   onPointerLeave,
@@ -108,7 +111,7 @@ export function GlassSpecularCard({
           style={{ background: sheenBg, opacity: springOpacity }}
         />
       )}
-      <div className="relative z-10">{children}</div>
+      <div className={cn('relative z-10', contentClassName)}>{children}</div>
     </GlassCard>
   );
 }

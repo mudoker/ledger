@@ -467,7 +467,7 @@ export function V2AppSettingsPage({ onBack }: { onBack: () => void }) {
           {activeTab === 'about' && (
             <div className="space-y-6">
               {/* Brand Identity Prism Card */}
-              <GlassSpecularCard tier="prism" className="rounded-[24px] p-5 flex items-center justify-between gap-4">
+              <GlassSpecularCard tier="prism" className="rounded-[24px] p-5" contentClassName="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5 min-w-0">
                   <div className="v2-emblem flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl">
                     <AppLogo className="h-6 w-6" />
