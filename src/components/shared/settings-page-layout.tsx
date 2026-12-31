@@ -99,7 +99,7 @@ export function SettingsPageLayout({
 
       {/* Native Scrollable Content */}
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-1 sm:px-3 md:px-5">
-        <div className={cn("space-y-5 max-w-3xl pb-12 pt-1", contentClassName)}>
+        <div className={cn("space-y-5 max-w-3xl pb-12 pt-1 v2-dock-scroll-pad", contentClassName)}>
           {children}
 
           {/* Grouped Administration Section */}

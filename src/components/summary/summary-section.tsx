@@ -45,7 +45,7 @@ export function SummarySection() {
         <Card id="summary-card" className="w-full max-w-full min-w-0 h-full flex flex-col min-h-0 border-none shadow-none md:border md:shadow-sm bg-background overflow-hidden">
             <CardContent className="flex-1 min-h-0 min-w-0 p-0 overflow-hidden flex flex-col pt-1 sm:pt-3">
                 <ScrollArea className="flex-1 min-h-0 min-w-0 w-full h-full px-2 sm:px-4 md:px-6">
-                    <div className="w-full max-w-full min-w-0 space-y-2.5 sm:space-y-5 pt-1 pb-6 sm:py-5">
+                    <div className="w-full max-w-full min-w-0 space-y-2.5 sm:space-y-5 pt-1 pb-6 sm:py-5 v2-dock-scroll-pad">
                         {/* Optional Host QR Pay Trigger */}
                         {qrCode && (
                             <div className="flex justify-end pb-0.5">

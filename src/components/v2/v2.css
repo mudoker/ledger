@@ -671,6 +671,16 @@ html.v2-theme-active body {
   bottom: max(0.625rem, calc(env(safe-area-inset-bottom, 0px) - 1rem));
 }
 
+@media (max-width: 767px) {
+  .v2-workspace-scope .v2-dock-scroll-pad {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.25rem) !important;
+  }
+
+  html[data-keyboard-open="true"] .v2-workspace-scope .v2-dock-scroll-pad {
+    padding-bottom: 1.5rem !important;
+  }
+}
+
 /* Gate hover lifts behind fine pointer capability */
 @media (hover: hover) and (pointer: fine) {
   .v2-hover-lift {

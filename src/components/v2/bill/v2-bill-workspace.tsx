@@ -191,8 +191,8 @@ export function V2BillWorkspace({
             )}
           </div>
 
-          {/* Mobile Tab Layout (extra bottom padding for floating dock) */}
-          <div className="md:hidden keyboard-workspace-pad flex flex-1 flex-col min-h-0 overflow-hidden pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]">
+          {/* Mobile Tab Layout — extends full height behind the translucent floating dock */}
+          <div className="md:hidden keyboard-workspace-pad flex flex-1 flex-col min-h-0 overflow-hidden">
             {mobileTab === 'people' && (
               <div className="flex flex-1 flex-col min-h-0 h-full overflow-hidden">
                 <PeopleSection />

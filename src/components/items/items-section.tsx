@@ -138,7 +138,7 @@ export function ItemsSection() {
                         )}
 
                         {/* Item List */}
-                        <div className="space-y-2 pb-2 sm:pb-6">
+                        <div className="space-y-2 pb-2 sm:pb-6 v2-dock-scroll-pad">
                             {items.length === 0 && (
                                 <div className="text-center text-muted-foreground py-10 text-sm border-2 border-dashed rounded-xl bg-muted/10">
                                     No items added yet.<br />
