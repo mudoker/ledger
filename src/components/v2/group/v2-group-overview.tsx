@@ -238,7 +238,7 @@ export function V2GroupOverview({
       />
 
       <PullToRefresh onRefresh={handleRefresh} className="flex flex-1 flex-col min-h-0">
-        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 pt-2 pb-32 space-y-5 keyboard-page-pad">
+        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 pt-2 pb-28 space-y-5 keyboard-page-pad">
           {/* Focal Prism Group Hero */}
           <GlassSpecularCard tier="prism" className="rounded-[28px] p-5 sm:p-6" contentClassName="space-y-5">
             <div>

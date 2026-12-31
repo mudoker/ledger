@@ -36,7 +36,8 @@ html.light.v2-theme-active {
   --v2-surface-elevated: rgba(255, 255, 255, 0.90);
   --v2-surface-soft: rgba(36, 54, 86, 0.036);
   --v2-surface-chrome: rgba(236, 239, 244, 0.80);
-  --v2-surface-dock: rgba(255, 255, 255, 0.86);
+  --v2-surface-dock: rgba(255, 255, 255, 0.76);
+  --v2-bottom-fade: linear-gradient(to top, rgba(236, 239, 244, 0.68) 0%, rgba(236, 239, 244, 0.22) 50%, transparent 100%);
   --v2-surface-sheet: rgba(250, 251, 253, 0.96);
   --v2-surface-solid: #ffffff;
   --v2-surface-input: rgba(255, 255, 255, 0.82);
@@ -162,7 +163,8 @@ html.dark.v2-theme-active {
   --v2-surface-elevated: rgba(22, 27, 40, 0.74);
   --v2-surface-soft: rgba(255, 255, 255, 0.042);
   --v2-surface-chrome: rgba(7, 9, 15, 0.72);
-  --v2-surface-dock: rgba(15, 19, 29, 0.80);
+  --v2-surface-dock: rgba(15, 19, 29, 0.68);
+  --v2-bottom-fade: linear-gradient(to top, rgba(7, 9, 15, 0.72) 0%, rgba(7, 9, 15, 0.24) 50%, transparent 100%);
   --v2-surface-sheet: rgba(12, 16, 24, 0.96);
   --v2-surface-solid: #10141e;
   --v2-surface-input: rgba(255, 255, 255, 0.055);
@@ -661,7 +663,12 @@ html.v2-theme-active body {
 }
 
 .v2-bottom-fade {
-  background: linear-gradient(to top, var(--v2-bg) 20%, transparent 100%);
+  height: calc(env(safe-area-inset-bottom, 0px) + 4.25rem);
+  background: var(--v2-bottom-fade);
+}
+
+.v2-floating-dock-pos {
+  bottom: max(0.625rem, calc(env(safe-area-inset-bottom, 0px) - 1rem));
 }
 
 /* Gate hover lifts behind fine pointer capability */

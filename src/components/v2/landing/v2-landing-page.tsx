@@ -542,7 +542,7 @@ export function V2LandingPage({
         />
 
         <PullToRefresh onRefresh={handleRefresh} className="flex-1 flex flex-col min-h-0">
-          <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-2 pt-2 lg:pt-1 pb-36 space-y-4 sm:space-y-5">
+          <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-2 pt-2 lg:pt-1 pb-28 space-y-4 sm:space-y-5">
             {/* Large Title & Status Row */}
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -781,9 +781,9 @@ export function V2LandingPage({
       {/* Floating Frosted Glass Search Pill Dock (Mobile & Tablet) */}
       <div
         aria-hidden="true"
-        className="v2-bottom-fade keyboard-hide lg:hidden pointer-events-none fixed bottom-0 left-0 right-0 z-40 h-24"
+        className="v2-bottom-fade keyboard-hide lg:hidden pointer-events-none fixed bottom-0 left-0 right-0 z-40"
       />
-      <div className="keyboard-hide lg:hidden fixed bottom-[max(0.5rem,calc(env(safe-area-inset-bottom,0px)-0.5rem))] left-4 right-4 z-50 mx-auto max-w-md">
+      <div className="keyboard-hide lg:hidden fixed v2-floating-dock-pos left-4 right-4 z-50 mx-auto max-w-md">
         <button
           type="button"
           onClick={() => setIsSearchModalOpen(true)}
