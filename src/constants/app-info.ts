@@ -1,7 +1,7 @@
 export const APP_METADATA = {
   name: 'Ledger',
-  version: '1.0.69',
-  build: '169',
+  version: '1.0.70',
+  build: '170',
   packageId: 'com.mudoker.ledger',
   releaseDate: '2026-12-31',
   developer: 'Mudoker Studio',

@@ -198,11 +198,6 @@
   html.fixed-app,
   body.fixed-app {
     overflow: hidden !important;
-    height: 100% !important;
-    height: 100dvh !important;
-    position: fixed !important;
-    width: 100% !important;
-    inset: 0 !important;
     overscroll-behavior: none !important;
   }
 }
