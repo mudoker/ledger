@@ -24,7 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'Ledger',
   description: 'The smart group expense ledger for splitting bills, tracking sponsors, and settling balances.',
-  manifest: '/manifest.json',
+  manifest: '/manifest.json?v=2',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
@@ -53,7 +53,6 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  interactiveWidget: 'overlays-content',
 };
 
 export default function RootLayout({
@@ -68,10 +67,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="manifest" href="/manifest.json?v=2" />
         <meta name="color-scheme" content="light dark" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var k='vite-ui-theme',s=localStorage.getItem(k)||'dark-emerald',r='dark-emerald';if(s==='light'){r='light';}else if(s==='dark-neon'){r='dark-neon';}else if(s==='system'){var d=window.matchMedia('(prefers-color-scheme: dark)').matches;r=d?(localStorage.getItem(k+'-dark-style')||'dark-emerald'):'light';}var el=document.documentElement;el.classList.remove('light','dark','theme-neon','theme-emerald','v2-theme-active');if(r==='light'){el.classList.add('light');}else if(r==='dark-neon'){el.classList.add('dark','theme-neon');}else{el.classList.add('dark','theme-emerald');}var v='v2';try{var p=JSON.parse(localStorage.getItem('ledger-app-settings')||'{}');if(p&&p.state&&p.state.uiVersion==='v1'){v='v1';}}catch(e){}if(v==='v2'){el.classList.add('v2-theme-active');}var isLight=r==='light';el.style.colorScheme=isLight?'light':'dark';var tc=v==='v2'?(isLight?'#eceff4':'#07090f'):(isLight?'#ffffff':'#09090b');var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute('content',tc);}}catch(e){}})();`,

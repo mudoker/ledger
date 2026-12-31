@@ -287,7 +287,7 @@ html.v2-theme-active body {
 .v2-root {
   min-height: 100vh;
   min-height: 100dvh;
-  background-color: var(--v2-bg);
+  background-color: transparent;
   color: var(--v2-text-primary);
   position: relative;
   -webkit-font-smoothing: antialiased;

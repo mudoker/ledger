@@ -31,16 +31,16 @@ export function V2Shell({
 
   return (
     <MotionConfig reducedMotion="user">
+      <AuroraMesh view={view} />
+      <Toaster
+        position="top-center"
+        offset="calc(env(safe-area-inset-top, 0px) + 56px)"
+        toastOptions={{
+          unstyled: true,
+          className: 'v2-sonner-toast flex items-center gap-2 whitespace-nowrap mx-auto',
+        }}
+      />
       <div className={cn('v2-root flex flex-col', className)}>
-        <AuroraMesh view={view} />
-        <Toaster
-          position="top-center"
-          offset="calc(env(safe-area-inset-top, 0px) + 56px)"
-          toastOptions={{
-            unstyled: true,
-            className: 'v2-sonner-toast flex items-center gap-2 whitespace-nowrap mx-auto',
-          }}
-        />
         <div className="relative z-10 flex flex-1 flex-col min-h-0">{children}</div>
       </div>
     </MotionConfig>

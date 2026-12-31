@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Ledger",
   "short_name": "Ledger",
   "description": "The smart group expense ledger for splitting bills, tracking sponsors, and settling balances.",
